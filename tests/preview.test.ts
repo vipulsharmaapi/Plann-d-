@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest'
+import { createHash } from 'node:crypto'
 import { createApp } from '../server/app.js'
 import { previewData, renderPreview, SITE_URL } from '../server/preview.js'
 import type { Server } from 'node:http'
@@ -30,6 +31,26 @@ async function serve(fetchImpl: typeof fetch, renderImage = renderPreview) {
   await new Promise<void>((r) => server.once('listening', r))
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 }
+
+test('the public download serves the tested Android build and supports resuming', async () => {
+  const backend = vi.fn()
+  const base = await serve(backend)
+  const url = base + '/downloads/plannd-android.apk'
+  const response = await fetch(url)
+  expect(response.status).toBe(200)
+  expect(response.headers.get('content-type')).toBe('application/vnd.android.package-archive')
+  expect(response.headers.get('content-disposition')).toMatch(
+    /^attachment; filename="?Plannd-Android-Test-0\.2\.0-3\.apk"?$/,
+  )
+  const bytes = Buffer.from(await response.arrayBuffer())
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe(
+    'a56c6bc1b31b897cb8368b262dd3be9040bf7ef04e6f213153326ece5054733c',
+  )
+  const partial = await fetch(url, { headers: { Range: 'bytes=0-3' } })
+  expect(partial.status).toBe(206)
+  expect(Buffer.from(await partial.arrayBuffer())).toEqual(bytes.subarray(0, 4))
+  expect(backend).not.toHaveBeenCalled()
+})
 
 test('a crawler receives plan-specific metadata and PNG without JavaScript or authentication', async () => {
   const lookup = vi.fn(async () => new Response(JSON.stringify([plan])))

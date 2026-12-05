@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useMemo, useState } from 'react'
 import { navigate, useUrlValue } from '../lib/navigation'
+import { isAndroidApp } from '../lib/platform'
 import { matchesPlan } from '../lib/planDiscovery'
 import { groups, planGroup, matchesDay } from '../lib/discovery'
-import { Search, SlidersHorizontal, X, List, Map, MapPin, ChevronDown } from 'lucide-react'
+import { Search, SlidersHorizontal, X, List, Map, MapPin, ChevronDown, Download } from 'lucide-react'
 import PlanRow from './PlanRow'
 import PlanCard from './PlanCard'
 import type { IntentSource } from '../hooks/useIntents'
@@ -177,6 +178,12 @@ export default function Explore({
             <button className="secondary" onClick={onPost}>
               Post a plan
             </button>
+            {!isAndroidApp() && (
+              <a className="android-download-link" href="/android/">
+                <Download size={17} aria-hidden="true" />
+                Download Android app
+              </a>
+            )}
           </>
         ) : (
           <button className="secondary" onClick={() => setBrowse('plans')}>

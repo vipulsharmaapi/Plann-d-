@@ -13,5 +13,9 @@ const dir = 'android/app/src/main/assets/public'
 const index = dir + '/index.html'
 // Keep the same mobile layout inside the phone's status bar and navigation insets.
 await writeFile(index, (await readFile(index, 'utf8')).replace('viewport-fit=cover', 'viewport-fit=contain'))
-// The restricted Google entry runs on our website and the association file is web-only.
-await Promise.all([rm(dir + '/android-maps.html', { force: true }), rm(dir + '/.well-known', { recursive: true, force: true })])
+// The download page, hosted Google entry and domain association are web-only.
+await Promise.all([
+  rm(dir + '/android', { recursive: true, force: true }),
+  rm(dir + '/android-maps.html', { force: true }),
+  rm(dir + '/.well-known', { recursive: true, force: true }),
+])

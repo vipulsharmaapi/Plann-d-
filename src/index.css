@@ -3526,6 +3526,20 @@ body {
   padding: 14px 48px;
   min-height: 72px;
 }
+.android-download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-left: auto;
+  color: var(--berry);
+  font-size: 15px;
+  font-weight: 600;
+}
+.android-download-link:hover {
+  text-decoration: underline;
+}
 .upcoming-plans {
   padding: 18px 48px 40px;
 }
@@ -3923,6 +3937,11 @@ body {
   }
   .explore-v02 .discovery-modes {
     padding: 14px 20px;
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .android-download-link {
+    width: 100%;
   }
   .upcoming-plans {
     padding: 18px 20px 32px;

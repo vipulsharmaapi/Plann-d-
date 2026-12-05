@@ -2,6 +2,12 @@
 
 This sideloadable Android build packages the v.02 React interface and its fonts and Jaipur artwork. It connects to the same Supabase project as the website. Test accounts, requests and chat messages use live data.
 
+## Public download
+
+Share [Plann’d for Android](https://mediumvioletred-stork-498786.hostingersite.com/android/). The page works before sign-in. Its download button serves the signed APK from `/downloads/plannd-android.apk`.
+
+To update it, put the newly tested, signed APK in `server/releases/` and update the filename in `server/app.js`, the displayed version on the download page, and the expected filename and SHA-256 in `tests/preview.test.ts`. The release binary stays outside the web assets bundled by Capacitor.
+
 ## Build
 
 Use Node 22+, Java 21, Android SDK Platform 36 and Android Build Tools. Supply the same publishable Vite variables as the website in an ignored local .env file or the build environment. Run `npm ci`, then `npm run android:apk`. This creates an unsigned release APK under `android/app/build/outputs/apk/release/`. Use Android Build Tools zipalign and apksigner with the private test signing key before sharing the APK. A debug build signed with a different key will not receive verified public links by default.

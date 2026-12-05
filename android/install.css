@@ -1,0 +1,56 @@
+.install-page {
+  background: var(--surface);
+}
+.install-header,
+.install-main {
+  width: min(calc(100% - 40px), 800px);
+  margin-inline: auto;
+}
+.install-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 16px;
+}
+.install-header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+}
+.install-header .wordmark {
+  color: var(--ink);
+  font-weight: 800;
+}
+.install-main {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  margin-block: clamp(12px, 5vw, 56px) 32px;
+}
+.install-panorama {
+  display: block;
+  width: 100%;
+  height: clamp(120px, 23vw, 202px);
+  object-fit: cover;
+  object-position: center 62%;
+}
+.install-content {
+  padding: clamp(24px, 5vw, 48px);
+}
+.install-content h1 {
+  font-size: clamp(30px, 5vw, 44px);
+}
+.install-version {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.install-content .primary {
+  display: inline-flex;
+  margin-block: 24px 12px;
+}
+.install-content p:last-child {
+  max-width: 52ch;
+}

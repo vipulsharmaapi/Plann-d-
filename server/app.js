@@ -85,6 +85,18 @@ export function createApp({
     res.type('json').sendFile(resolve(root, '.well-known/assetlinks.json'), { dotfiles: 'allow' }),
   )
   app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').json({ ok: true }))
+  app.get('/android', (_req, res) =>
+    res.set('Cache-Control', 'no-cache').sendFile(resolve(root, 'android/index.html')),
+  )
+  app.get('/downloads/plannd-android.apk', (_req, res) => {
+    const filename = 'Plannd-Android-Test-0.2.0-3.apk'
+    res.download(resolve('server/releases', filename), filename, {
+      headers: {
+        'Content-Type': 'application/vnd.android.package-archive',
+        'Cache-Control': 'public, no-cache',
+      },
+    })
+  })
   app.get('/og/site.png', (_req, res) =>
     res
       .type('png')

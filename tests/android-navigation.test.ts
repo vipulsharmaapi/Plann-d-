@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, expect, test, vi } from 'vitest'
+import { addToCalendar } from '../src/lib/calendar'
+import type { Intent } from '../src/types'
 import { handleAndroidBack, listenToAndroidNavigation } from '../src/lib/androidNavigation'
 import { readPendingAuth, rememberPendingAuth } from '../src/lib/authFlow'
 import { readAuthIntent, rememberAuthIntent } from '../src/lib/navigation'
@@ -10,8 +12,13 @@ const device = vi.hoisted(() => ({
   listeners: new Map<string, (data: { url: string }) => void>(),
   launch: vi.fn<() => Promise<{ url: string } | undefined>>(),
   minimize: vi.fn(),
+  openCalendar: vi.fn(),
 }))
-vi.mock('@capacitor/core', () => ({ Capacitor: { getPlatform: () => device.platform } }))
+vi.mock('@capacitor/core', () => ({
+  Capacitor: { getPlatform: () => device.platform },
+  registerPlugin: (name: string) =>
+    name === 'PlanCalendar' ? { openEditor: device.openCalendar } : {},
+}))
 vi.mock('@capacitor/app', () => ({
   App: {
     getLaunchUrl: device.launch,
@@ -122,4 +129,28 @@ test('Android Back dismisses the front sheet before navigating; at the root it b
   expect(location.search).toBe('')
   handleAndroidBack(false)
   expect(device.minimize).toHaveBeenCalledOnce()
+})
+
+test('Android calendar editor receives IST instants, venue and the public plan link', async () => {
+  const event = {
+    id: plan,
+    title: 'Meet for coffee',
+    date: '2026-12-06',
+    startsAt: '13:30',
+    endsAt: '16:00',
+    venueName: 'Jaipur café',
+  } as Intent
+  await addToCalendar(event)
+  expect(device.openCalendar).toHaveBeenCalledExactlyOnceWith(
+    expect.objectContaining({
+      start: Date.parse('2026-12-06T08:00:00Z'),
+      end: Date.parse('2026-12-06T10:30:00Z'),
+      venue: event.venueName,
+      description: expect.stringContaining(link),
+    }),
+  )
+  device.openCalendar.mockRejectedValueOnce(
+    new Error('No calendar app is available on this device.'),
+  )
+  await expect(addToCalendar(event)).rejects.toThrow('No calendar app')
 })

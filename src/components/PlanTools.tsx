@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { CalendarPlus, MapPin, Bell, ChevronDown } from 'lucide-react'
 import { supabase } from '../lib/supabase'
-import { downloadCalendar } from '../lib/calendar'
+import { isAndroidApp } from '../lib/platform'
+import { addToCalendar } from '../lib/calendar'
 import type { Intent } from '../types'
 export default function PlanTools({ intent, userId }: { intent: Intent; userId?: string }) {
   const [enabled, setEnabled] = useState(false),
@@ -51,7 +52,15 @@ export default function PlanTools({ intent, userId }: { intent: Intent; userId?:
       </summary>
       <div className="space-y-3 pb-4">
         <div className="flex flex-wrap gap-2">
-          <button className="secondary text-xs" onClick={() => downloadCalendar(intent)}>
+          <button
+            className="secondary text-xs"
+            onClick={() => {
+              setError('')
+              void addToCalendar(intent).catch((error) =>
+                setError(error?.message || 'Could not open your calendar.'),
+              )
+            }}
+          >
             <CalendarPlus size={16} />
             Add to calendar
           </button>
@@ -81,7 +90,11 @@ export default function PlanTools({ intent, userId }: { intent: Intent; userId?:
             In-app reminder 30 minutes before the start. Calendar alerts use your calendar settings.
           </p>
         )}
-        <p className="text-xs text-gray-500">Download the calendar again if the plan changes.</p>
+        <p className="text-xs text-gray-500">
+          {isAndroidApp()
+            ? 'Update your calendar if the plan changes.'
+            : 'Download the calendar again if the plan changes.'}
+        </p>
         {error && (
           <p role="alert" className="text-sm text-red-700">
             {error}

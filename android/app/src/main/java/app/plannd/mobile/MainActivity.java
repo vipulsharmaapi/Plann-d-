@@ -1,12 +1,19 @@
 package app.plannd.mobile;
 
 import android.net.Uri;
+import android.os.Bundle;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebViewClient;
 
 public class MainActivity extends BridgeActivity {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(PlanCalendarPlugin.class);
+        super.onCreate(savedInstanceState);
+    }
+
     @Override
     protected void load() {
         super.load();

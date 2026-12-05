@@ -41,6 +41,8 @@ const renderBody = (text: string) =>
 
 export default function ChatSheet({ intent, auth, onClose }: Props) {
   const { session } = auth
+  const planId = intent?.id
+  const userId = session?.user.id
   const [messages, setMessages] = useState<Message[]>([])
   const [senders, setSenders] = useState<Map<string, Sender>>(new Map())
   const [reads, setReads] = useState<Map<string, string>>(new Map()) // user_id → last_read_at
@@ -51,18 +53,22 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
   const [loading, setLoading] = useState(true)
   const [hasOlder, setHasOlder] = useState(false)
   const [olderBusy, setOlderBusy] = useState(false)
-  const [allowed, setAllowed] = useState(true)
+  const [allowed, setAllowed] = useState(false)
+  const [syncError, setSyncError] = useState<string | null>(null)
+  const access = useRef<AbortController | null>(null)
   const skipScroll = useRef(false)
   const scrollRef = useRef<HTMLDivElement>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const loadSenders = useCallback(async (userIds: string[]) => {
-    if (userIds.length === 0) return
+  const loadSenders = useCallback(async (userIds: string[], signal: AbortSignal) => {
+    if (userIds.length === 0 || signal.aborted) return
     const { data } = await supabase
       .from('profiles')
       .select('id, first_name, emoji, avatar_url')
       .in('id', userIds)
+      .abortSignal(signal)
+    if (signal.aborted) return
     setSenders((prev) => {
       const next = new Map(prev)
       for (const p of data ?? []) {
@@ -78,69 +84,153 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
 
   // Advance my read cursor (also drives others' "Seen" indicators)
   const touchRead = useCallback(async () => {
-    if (!intent || !session || document.visibilityState !== 'visible') return
+    if (!planId || !userId || document.visibilityState !== 'visible') return
     await supabase.from('chat_reads').upsert({
-      intent_id: intent.id,
-      user_id: session.user.id,
+      intent_id: planId,
+      user_id: userId,
       last_read_at: new Date().toISOString(),
     })
-  }, [intent, session])
+  }, [planId, userId])
 
   useEffect(() => {
-    if (!intent || !session) return
-    let active = true
+    if (!planId || !userId) return
+    const room = new AbortController()
+    access.current = room
+    let sync: AbortController | undefined
+    let permitted = false
+    let initialized = false
+    // Only completed database reads advance this point. WebSocket inserts or local sends
+    // can arrive beyond a disconnected interval that still needs to be fetched.
+    let watermark: string | null = null
+    const fetchedIds = new Set<string>()
     setLoading(true)
-    setAllowed(true)
+    setAllowed(false)
+    setBusy(false)
+    setOlderBusy(false)
+    setHasOlder(false)
     setDraft('')
     setMessages([])
+    setSenders(new Map())
     setReads(new Map())
     setReplyTo(null)
     setError(null)
+    setSyncError(null)
 
-    supabase
-      .from('messages')
-      .select('id, user_id, body, created_at, reply_to')
-      .eq('intent_id', intent.id)
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .limit(50)
-      .then(({ data, error: err }) => {
-        if (!active) return
-        setLoading(false)
-        if (err) {
-          setError(err.message)
+    async function reconcile() {
+      if (room.signal.aborted || document.visibilityState === 'hidden') return
+      sync?.abort()
+      const request = new AbortController()
+      sync = request
+      const { signal } = request
+      try {
+        const membership = await supabase
+          .rpc('is_intent_participant', {
+            p_intent_id: planId,
+            p_user: userId,
+          })
+          .abortSignal(signal)
+        if (signal.aborted) return
+        if (membership.error) throw membership.error
+        if (!membership.data) {
+          room.abort()
+          setAllowed(false)
+          setHasOlder(false)
+          setMessages([])
+          setReplyTo(null)
+          setReads(new Map())
+          setSenders(new Map())
+          setDraft('')
+          setError('You no longer have access to this chat.')
+          setSyncError(null)
+          setLoading(false)
           return
         }
-        const msgs = (data ?? []) as Message[]
-        setMessages((previous) => mergeMessages(previous, msgs))
-        setHasOlder(msgs.length === 50)
-        loadSenders([...new Set(msgs.map((m) => m.user_id))])
-        touchRead()
-      })
-
-    supabase
-      .from('chat_reads')
-      .select('user_id, last_read_at')
-      .eq('intent_id', intent.id)
-      .then(({ data }) => {
-        setReads(new Map((data ?? []).map((r) => [r.user_id, r.last_read_at])))
-        loadSenders((data ?? []).map((r) => r.user_id))
-      })
+        permitted = true
+        setAllowed(true)
+        const firstLoad = !initialized
+        const incoming: Message[] = []
+        let cursor: Message | undefined
+        while (!signal.aborted) {
+          let query = supabase
+            .from('messages')
+            .select('id,user_id,body,created_at,reply_to')
+            .eq('intent_id', planId)
+          if (cursor) {
+            query = query.or(
+              `created_at.gt.${cursor.created_at},and(created_at.eq.${cursor.created_at},id.gt.${cursor.id})`,
+            )
+          } else if (watermark) {
+            // Include ties on the previous timestamp; mergeMessages deduplicates IDs.
+            query = query.gte('created_at', watermark)
+          }
+          const { data, error } = await query
+            .order('created_at', { ascending: !firstLoad })
+            .order('id', { ascending: !firstLoad })
+            .limit(50)
+            .abortSignal(signal)
+          if (signal.aborted) return
+          if (error) throw error
+          const page = (data ?? []) as Message[]
+          incoming.push(...page)
+          if (firstLoad || page.length < 50) break
+          cursor = page[page.length - 1]
+        }
+        if (signal.aborted) return
+        if (firstLoad) setHasOlder(incoming.length === 50)
+        const newest = firstLoad ? incoming[0] : incoming.at(-1)
+        if (newest) watermark = newest.created_at
+        initialized = true
+        setSyncError(null)
+        setLoading(false)
+        const added = incoming.filter((row) => !fetchedIds.has(row.id))
+        if (added.length) {
+          for (const row of added) fetchedIds.add(row.id)
+          setMessages((previous) => mergeMessages(previous, added))
+          void loadSenders([...new Set(added.map((row) => row.user_id))], room.signal)
+          void touchRead()
+        }
+        const { data: readRows } = await supabase
+          .from('chat_reads')
+          .select('user_id,last_read_at')
+          .eq('intent_id', planId)
+          .abortSignal(signal)
+        if (signal.aborted || !readRows) return
+        if (firstLoad)
+          void loadSenders(
+            readRows.map((row) => row.user_id),
+            room.signal,
+          )
+        setReads((previous) => {
+          const next = new Map(previous)
+          for (const row of readRows) {
+            if ((next.get(row.user_id) ?? '') < row.last_read_at)
+              next.set(row.user_id, row.last_read_at)
+          }
+          return next
+        })
+      } catch {
+        if (!signal.aborted) {
+          setSyncError('Could not refresh messages. Check your connection.')
+          setLoading(false)
+        }
+      }
+    }
 
     const channel = supabase
-      .channel(`chat-${intent.id}` + '-' + crypto.randomUUID())
+      .channel(`chat-${planId}` + '-' + crypto.randomUUID())
       .on(
         'postgres_changes',
         {
           event: 'INSERT',
           schema: 'public',
           table: 'messages',
-          filter: `intent_id=eq.${intent.id}`,
+          filter: `intent_id=eq.${planId}`,
         },
         (payload) => {
+          if (!permitted || room.signal.aborted) return
           const msg = payload.new as Message
           setMessages((prev) => mergeMessages(prev, [msg]))
-          loadSenders([msg.user_id])
+          loadSenders([msg.user_id], room.signal)
           touchRead()
         },
       )
@@ -150,37 +240,34 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
           event: '*',
           schema: 'public',
           table: 'chat_reads',
-          filter: `intent_id=eq.${intent.id}`,
+          filter: `intent_id=eq.${planId}`,
         },
         (payload) => {
+          if (!permitted || room.signal.aborted) return
           const row = payload.new as { user_id?: string; last_read_at?: string }
           if (row.user_id && row.last_read_at) {
             setReads((prev) => new Map(prev).set(row.user_id!, row.last_read_at!))
           }
         },
       )
-      .subscribe()
-    const checkAccess = async () => {
-      const { data, error } = await supabase.rpc('is_intent_participant', {
-        p_intent_id: intent.id,
-        p_user: session.user.id,
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') void reconcile()
       })
-      if (active && !error && !data) {
-        setAllowed(false)
-        setMessages([])
-        setError('You no longer have access to this chat.')
-      }
-    }
-    checkAccess()
-    const timer = setInterval(checkAccess, 30000)
-    window.addEventListener('focus', checkAccess)
+    void reconcile()
+    const timer = setInterval(reconcile, 30000)
+    window.addEventListener('online', reconcile)
+    window.addEventListener('focus', reconcile)
+    document.addEventListener('visibilitychange', reconcile)
     return () => {
-      active = false
+      room.abort()
+      sync?.abort()
       clearInterval(timer)
-      window.removeEventListener('focus', checkAccess)
+      window.removeEventListener('online', reconcile)
+      window.removeEventListener('focus', reconcile)
+      document.removeEventListener('visibilitychange', reconcile)
       supabase.removeChannel(channel)
     }
-  }, [intent, session, loadSenders, touchRead])
+  }, [planId, userId, loadSenders, touchRead])
 
   useEffect(() => {
     if (skipScroll.current) {
@@ -194,7 +281,8 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
 
   const loadOlder = async () => {
     const oldest = messages[0]
-    if (!oldest || olderBusy) return
+    const signal = access.current?.signal
+    if (!signal || signal.aborted || !allowed || !oldest || olderBusy) return
     setOlderBusy(true)
     const height = scrollRef.current?.scrollHeight ?? 0
     try {
@@ -208,25 +296,29 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
         .order('created_at', { ascending: false })
         .order('id', { ascending: false })
         .limit(50)
+        .abortSignal(signal)
+      if (signal.aborted) return
       if (error) throw error
       const older = (data ?? []) as Message[]
       skipScroll.current = true
       setMessages((prev) => mergeMessages(prev, older))
       setHasOlder(older.length === 50)
-      loadSenders([...new Set(older.map((m) => m.user_id))])
+      loadSenders([...new Set(older.map((m) => m.user_id))], signal)
       requestAnimationFrame(() => {
-        if (scrollRef.current)
+        if (!signal.aborted && scrollRef.current)
           scrollRef.current.scrollTop += scrollRef.current.scrollHeight - height
       })
     } catch (e) {
-      setError((e as { message?: string }).message ?? 'Could not load older messages.')
+      if (!signal.aborted)
+        setError((e as { message?: string }).message ?? 'Could not load older messages.')
     } finally {
-      setOlderBusy(false)
+      if (!signal.aborted) setOlderBusy(false)
     }
   }
   const send = async () => {
     const body = draft.trim()
-    if (!body || busy || !allowed) return
+    const signal = access.current?.signal
+    if (!signal || signal.aborted || !body || busy || !allowed) return
     setBusy(true)
     setError(null)
     const reply = replyTo
@@ -241,16 +333,22 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
         })
         .select('id,user_id,body,created_at,reply_to')
         .single()
+      if (signal.aborted) return
       if (error) throw error
       setDraft('')
       setReplyTo(null)
       setMessages((prev) => mergeMessages(prev, [data as Message]))
       touchRead()
     } catch (e) {
-      setError((e as { message?: string }).message ?? 'Could not send. Your message is still here.')
+      if (!signal.aborted)
+        setError(
+          (e as { message?: string }).message ?? 'Could not send. Your message is still here.',
+        )
     } finally {
-      setBusy(false)
-      inputRef.current?.focus()
+      if (!signal.aborted) {
+        setBusy(false)
+        inputRef.current?.focus()
+      }
     }
   }
 
@@ -298,7 +396,7 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
               {olderBusy ? 'Loading…' : 'Load older messages'}
             </button>
           )}
-          {messages.length === 0 && !loading && !error && (
+          {messages.length === 0 && !loading && !error && !syncError && (
             <p className="text-center text-sm text-gray-400 pt-10">No messages yet.</p>
           )}
           {messages.map((m) => {
@@ -370,9 +468,9 @@ export default function ChatSheet({ intent, auth, onClose }: Props) {
           <div ref={bottomRef} />
         </div>
 
-        {error && (
+        {(error || syncError) && (
           <p role="alert" className="px-5 pb-1 text-xs text-red-600">
-            {error}
+            {error || syncError}
           </p>
         )}
 

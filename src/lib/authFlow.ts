@@ -43,10 +43,17 @@ export function rememberPendingAuth(value: PendingAuth | null) {
     /* Sign-in still works without the optional checkpoint. */
   }
 }
+export function isCodeRequestCooldown(message: string) {
+  return (
+    !/email.*rate.*limit|over_email_send_rate_limit/i.test(message) &&
+    /rate.*limit|too many requests|security purposes/i.test(message)
+  )
+}
+
 export function authErrorMessage(message: string) {
   if (/email.*rate.*limit|over_email_send_rate_limit/i.test(message))
     return 'Email delivery is temporarily at capacity. Please try later, or use Password if you already have one.'
-  if (/rate.*limit|too many requests|security purposes/i.test(message))
+  if (isCodeRequestCooldown(message))
     return 'Please wait a minute before trying again. If you already received a code, use the most recent one.'
   if (/token.*expired|otp.*expired|invalid.*otp|expired.*invalid/i.test(message))
     return 'That code is invalid or expired. Check the latest email, or request a new code.'

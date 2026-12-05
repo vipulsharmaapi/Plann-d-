@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import type { Auth, Gender } from '../hooks/useAuth'
 import {
   authErrorMessage,
+  isCodeRequestCooldown,
   readPendingAuth,
   rememberPendingAuth,
   type CodeStep,
@@ -68,6 +69,9 @@ export default function AuthSheet({
   const [busy, setBusy] = useState(false)
   const inFlight = useRef(false)
   const [sentAt, setSentAt] = useState(pending?.sentAt ?? 0)
+  const [existingCodeEmail, setExistingCodeEmail] = useState(
+    pending?.step === 'code' ? pending.email : '',
+  )
   const [sentTo, setSentTo] = useState(pending?.email ?? '')
   const [now, setNow] = useState(Date.now)
   const [notice, setNotice] = useState('')
@@ -141,15 +145,36 @@ export default function AuthSheet({
   }, [open])
   if (!open) return null
 
-  function codeSent(nextStep: CodeStep) {
+  function recordCodeAttempt() {
     const time = Date.now()
     setSentAt(time)
     setSentTo(cleanEmail)
     setNow(time)
+    return time
+  }
+  function openCodeStep(nextStep: CodeStep, time: number) {
+    setError(null)
     setCode('')
     setStep(nextStep)
     rememberPendingAuth({ email: cleanEmail, step: nextStep, sentAt: time })
+  }
+  function codeSent(nextStep: CodeStep) {
+    setExistingCodeEmail(nextStep === 'code' ? cleanEmail : '')
+    openCodeStep(nextStep, recordCodeAttempt())
     setNotice('Code sent. Check your inbox and spam folder.')
+  }
+  function requestSignInCode() {
+    return run(
+      async () => {
+        const message = await auth.sendOtp(cleanEmail)
+        if (message && isCodeRequestCooldown(message)) {
+          recordCodeAttempt()
+          setExistingCodeEmail(cleanEmail)
+        }
+        return message
+      },
+      () => codeSent('code'),
+    )
   }
   function changeEmail() {
     rememberPendingAuth(null)
@@ -282,10 +307,7 @@ export default function AuthSheet({
                   e.key === 'Enter' &&
                   emailOk &&
                   !(resendWait > 0 && sentTo === cleanEmail) &&
-                  run(
-                    () => auth.sendOtp(cleanEmail),
-                    () => codeSent('code'),
-                  )
+                  requestSignInCode()
                 }
               />
               {emailError && (
@@ -295,12 +317,7 @@ export default function AuthSheet({
               )}
             </label>
             <button
-              onClick={() =>
-                run(
-                  () => auth.sendOtp(cleanEmail),
-                  () => codeSent('code'),
-                )
-              }
+              onClick={requestSignInCode}
               disabled={busy || !emailOk || (resendWait > 0 && sentTo === cleanEmail)}
               className={primaryCls}
             >
@@ -310,6 +327,18 @@ export default function AuthSheet({
                   ? `Send code in ${resendWait}s`
                   : 'Send sign-in code'}
             </button>
+            {emailOk && existingCodeEmail === cleanEmail && (
+              <button
+                className="secondary w-full"
+                disabled={busy}
+                onClick={() => {
+                  setNotice('')
+                  openCodeStep('code', sentAt)
+                }}
+              >
+                I already have a code
+              </button>
+            )}
           </>
         )}
 

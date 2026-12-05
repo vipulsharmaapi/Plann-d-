@@ -86,6 +86,40 @@ test('delivery limits explain the recovery and do not leave a stuck submit butto
   ).toBe(false)
 })
 
+test('a rate-limited sign-in can verify a previously delivered code without sending again', async () => {
+  const user = userEvent.setup()
+  const auth = {
+    ...makeAuth(),
+    verifyOtp: vi.fn().mockResolvedValue('Token has expired or is invalid'),
+  }
+  auth.sendOtp.mockResolvedValue(
+    'For security purposes, you can only request this after 48 seconds.',
+  )
+  mount(auth)
+  const address = screen.getByLabelText('Email address')
+  await user.type(address, email)
+  await user.keyboard('{Enter}')
+  const recover = { name: 'I already have a code' }
+  expect(await screen.findByRole('button', recover)).toBeTruthy()
+  await user.clear(address)
+  await user.type(address, 'other@example.com')
+  expect(screen.queryByRole('button', recover)).toBeNull()
+  await user.clear(address)
+  await user.type(address, email)
+  await user.click(screen.getByRole('button', recover))
+  expect(screen.queryByText(/Code sent\./)).toBeNull()
+  expect(screen.getByText(email)).toBeTruthy()
+  expect(
+    (screen.getByRole('button', { name: /Resend code in/ }) as HTMLButtonElement).disabled,
+  ).toBe(true)
+  expect(readPendingAuth()).toMatchObject({ email, step: 'code' })
+  await user.type(screen.getByLabelText('Verification code'), '123456')
+  await user.click(screen.getByRole('button', { name: 'Verify', exact: true }))
+  expect(auth.sendOtp).toHaveBeenCalledOnce()
+  expect(auth.verifyOtp).toHaveBeenCalledWith(email, '123456')
+  expect((await screen.findByRole('alert')).id).toBe('auth-code-error')
+})
+
 test('a failed password signup releases the form for another attempt', async () => {
   const user = userEvent.setup(),
     auth = makeAuth()

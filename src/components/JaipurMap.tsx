@@ -7,21 +7,24 @@ import { formatTimeRange } from '../lib/time'
 import { planArtwork } from '../lib/discovery'
 import { GOOGLE_MAP_ID, loadGoogleMaps, onGoogleAuthFailure } from '../lib/googleMaps'
 
+import HostedGoogleMap from '../mobile/HostedGoogleMap'
+import { needsGoogleFrame, type PlanPin } from '../mobile/googleFrame'
+
 type Entry = {
   marker: google.maps.marker.AdvancedMarkerElement
   pin: HTMLDivElement
   click: () => void
 }
-export default function JaipurMap({
+function GooglePlanMap<T extends PlanPin>({
   plans,
   selected,
   onSelect,
   onDetails,
 }: {
-  plans: Intent[]
-  selected?: Intent
-  onSelect: (p: Intent) => void
-  onDetails: (p: Intent) => void
+  plans: T[]
+  selected?: T
+  onSelect: (p: T) => void
+  onDetails: (p: T) => void
 }) {
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<google.maps.Map | null>(null)
@@ -175,3 +178,52 @@ export default function JaipurMap({
     </section>
   )
 }
+
+type PlanMapProps = {
+  plans: Intent[]
+  selected?: Intent
+  onSelect: (p: Intent) => void
+  onDetails: (p: Intent) => void
+}
+export default function JaipurMap(props: PlanMapProps) {
+  if (!needsGoogleFrame()) return <GooglePlanMap {...props} />
+  const pins = props.plans.map(
+    ({
+      id,
+      activity,
+      title,
+      venueName,
+      lat,
+      lng,
+      date,
+      startsAt,
+      endsAt,
+      spotsFilled,
+      spotsNeeded,
+    }) => ({
+      id,
+      activity,
+      title,
+      venueName,
+      lat,
+      lng,
+      date,
+      startsAt,
+      endsAt,
+      spotsFilled,
+      spotsNeeded,
+    }),
+  )
+  return (
+    <HostedGoogleMap
+      title="Plans on a Jaipur map"
+      view={{ kind: 'plans', plans: pins, selectedId: props.selected?.id }}
+      onAction={(e) => {
+        if (e.action !== 'select' && e.action !== 'details') return
+        const plan = props.plans.find((p) => p.id === e.id)
+        if (plan) (e.action === 'select' ? props.onSelect : props.onDetails)(plan)
+      }}
+    />
+  )
+}
+export { GooglePlanMap }

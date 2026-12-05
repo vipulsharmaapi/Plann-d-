@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { GOOGLE_MAP_ID, loadGoogleMaps, onGoogleAuthFailure } from '../lib/googleMaps'
-type Point = { lat: number; lng: number }
-export default function VenuePinMap({
+import HostedGoogleMap from '../mobile/HostedGoogleMap'
+import { needsGoogleFrame, type Point } from '../mobile/googleFrame'
+export function GooglePinMap({
   value,
   onChange,
 }: {
@@ -79,5 +80,23 @@ export default function VenuePinMap({
         </div>
       )}
     </div>
+  )
+}
+
+export default function VenuePinMap(props: { value: Point | null; onChange: (p: Point) => void }) {
+  if (!needsGoogleFrame()) return <GooglePinMap {...props} />
+  return (
+    <HostedGoogleMap
+      title="Choose a meeting place on Google Maps"
+      view={{ kind: 'pin', value: props.value }}
+      onAction={(event) => {
+        if (
+          event.action === 'point' &&
+          Number.isFinite(event.point.lat) &&
+          Number.isFinite(event.point.lng)
+        )
+          props.onChange(event.point)
+      }}
+    />
   )
 }

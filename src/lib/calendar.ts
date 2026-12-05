@@ -1,3 +1,4 @@
+import { publicOrigin } from './platform'
 import type { Intent } from '../types'
 const escape = (s: string) =>
   s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
@@ -56,7 +57,7 @@ export function createCalendar(intent: Intent, origin: string, now = new Date())
 }
 export function downloadCalendar(intent: Intent) {
   const url = URL.createObjectURL(
-    new Blob([createCalendar(intent, location.origin)], { type: 'text/calendar;charset=utf-8' }),
+    new Blob([createCalendar(intent, publicOrigin())], { type: 'text/calendar;charset=utf-8' }),
   )
   const a = document.createElement('a')
   a.href = url

@@ -1,3 +1,4 @@
+import { publicPlanLink, isAndroidApp } from '../lib/platform'
 import Avatar from './Avatar'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -184,9 +185,12 @@ export default function JoinSection({
     intent.status === 'expired' ||
     (!!intent.endsAtIso && Date.parse(intent.endsAtIso) <= Date.now())
   async function share() {
-    const url = `${location.origin}/?p=${intent.id}`
+    const url = publicPlanLink(intent.id)
     try {
-      if (navigator.share) await navigator.share({ title: intent.title, url })
+      if (isAndroidApp()) {
+        const { Share } = await import('@capacitor/share')
+        await Share.share({ title: intent.title, url })
+      } else if (navigator.share) await navigator.share({ title: intent.title, url })
       else {
         await navigator.clipboard.writeText(url)
         setMessage('Plan link copied.')

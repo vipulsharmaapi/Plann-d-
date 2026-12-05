@@ -1,5 +1,6 @@
+import { publicPlanLink, isAndroidApp } from '../lib/platform'
 import Sheet from './Sheet'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Auth, Gender } from '../hooks/useAuth'
 import {
@@ -14,15 +15,24 @@ interface Props {
   open: boolean
   onClose: () => void
   onSignedIn: () => void
+  resumeSession?: boolean
   context?: string
   onHelp: () => void
 }
 
 type Step = 'email' | 'code' | 'pw' | 'pw-code' | 'pw-forgot' | 'pw-reset' | 'name' | 'profile'
 
-export default function AuthSheet({ auth, open, onClose, onSignedIn, onHelp, context }: Props) {
+export default function AuthSheet({
+  auth,
+  open,
+  onClose,
+  onSignedIn,
+  onHelp,
+  context,
+  resumeSession = false,
+}: Props) {
   const [pending] = useState(readPendingAuth)
-  const [step, setStep] = useState<Step>(pending?.step ?? 'email')
+  const [step, setStep] = useState<Step>(resumeSession ? 'profile' : (pending?.step ?? 'email'))
   const [pwMode, setPwMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState(pending?.email ?? '')
   const [password, setPassword] = useState('')
@@ -68,8 +78,6 @@ export default function AuthSheet({ auth, open, onClose, onSignedIn, onHelp, con
     const timer = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(timer)
   }, [resendWait])
-
-  if (!open) return null
 
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
   const cleanEmail = email.trim()
@@ -124,6 +132,15 @@ export default function AuthSheet({ auth, open, onClose, onSignedIn, onHelp, con
     }
   }
 
+  const finishResumedSignIn = useEffectEvent(() => run(async () => null, finishAuth))
+  const resume = useRef(resumeSession)
+  useEffect(() => {
+    if (!open || !resume.current) return
+    resume.current = false
+    void finishResumedSignIn()
+  }, [open])
+  if (!open) return null
+
   function codeSent(nextStep: CodeStep) {
     const time = Date.now()
     setSentAt(time)
@@ -145,8 +162,9 @@ export default function AuthSheet({ auth, open, onClose, onSignedIn, onHelp, con
   const codeHelp = (codeStep: CodeStep) => (
     <div className="space-y-3">
       <p className="text-sm text-gray-600">
-        Check your spam folder, then return to this tab. If it reloads, choose Sign in to continue
-        with the latest code.
+        {isAndroidApp()
+          ? 'Check your email, then return to Plann’d and enter the latest code.'
+          : 'Check your spam folder, then return to this tab. If it reloads, choose Sign in to continue with the latest code.'}
       </p>
       <button
         className="secondary w-full"
@@ -651,7 +669,7 @@ export default function AuthSheet({ auth, open, onClose, onSignedIn, onHelp, con
             type="button"
             onClick={async () => {
               const id = new URLSearchParams(location.search).get('p')
-              const link = `${location.origin}/${id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) ? `?p=${id}` : ''}`
+              const link = publicPlanLink(id)
               try {
                 await navigator.clipboard.writeText(link)
                 setNotice('Link copied. Paste it into Safari or Chrome.')

@@ -1,3 +1,5 @@
+import { checkpointStorage } from './platform'
+
 export type CodeStep = 'code' | 'pw-code' | 'pw-reset'
 export interface PendingAuth {
   email: string
@@ -7,10 +9,11 @@ export interface PendingAuth {
 const KEY = 'plannd:pending-email'
 const MAX_AGE = 30 * 60 * 1000
 
-// A tab-local checkpoint, never a password, verification code or session token.
+// Never checkpoint passwords, verification codes or session tokens.
 export function readPendingAuth(): PendingAuth | null {
   try {
-    const value = JSON.parse(sessionStorage.getItem(KEY) || 'null')
+    const storage = checkpointStorage()
+    const value = JSON.parse(storage.getItem(KEY) || 'null')
     if (
       value &&
       typeof value.email === 'string' &&
@@ -22,6 +25,7 @@ export function readPendingAuth(): PendingAuth | null {
       Date.now() - value.sentAt < MAX_AGE
     )
       return { email: value.email, step: value.step, sentAt: value.sentAt }
+    storage.removeItem(KEY)
   } catch {
     /* Storage may be unavailable in an embedded/private browser. */
   }
@@ -30,11 +34,11 @@ export function readPendingAuth(): PendingAuth | null {
 export function rememberPendingAuth(value: PendingAuth | null) {
   try {
     if (value)
-      sessionStorage.setItem(
+      checkpointStorage().setItem(
         KEY,
         JSON.stringify({ email: value.email, step: value.step, sentAt: value.sentAt }),
       )
-    else sessionStorage.removeItem(KEY)
+    else checkpointStorage().removeItem(KEY)
   } catch {
     /* Sign-in still works without the optional checkpoint. */
   }

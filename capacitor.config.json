@@ -1,0 +1,19 @@
+{
+  "appId": "app.plannd.mobile.test",
+  "appName": "Plann’d",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "contain",
+      "style": "LIGHT"
+    }
+  }
+}

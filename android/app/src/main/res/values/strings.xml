@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Plann’d</string>
+    <string name="title_activity_main">Plann’d</string>
+    <string name="package_name">app.plannd.mobile.test</string>
+    <string name="custom_url_scheme">app.plannd.mobile.test</string>
+</resources>

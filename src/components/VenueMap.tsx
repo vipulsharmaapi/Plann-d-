@@ -4,6 +4,9 @@ import { MarkerClusterer, SuperClusterAlgorithm } from '@googlemaps/markercluste
 import { GOOGLE_MAP_ID, loadGoogleMaps, onGoogleAuthFailure } from '../lib/googleMaps'
 import { hasVenueLocation, type DiscoverableVenue, type VenueBounds } from '../lib/venues'
 
+import HostedGoogleMap from '../mobile/HostedGoogleMap'
+import { needsGoogleFrame } from '../mobile/googleFrame'
+
 interface Props {
   places: DiscoverableVenue[]
   selectedId: string | null
@@ -18,7 +21,7 @@ type MarkerEntry = {
   click: () => void
 }
 
-export default function VenueMap({
+export function GoogleVenueMap({
   places,
   selectedId,
   onSelect,
@@ -343,5 +346,31 @@ export default function VenueMap({
         </p>
       )}
     </div>
+  )
+}
+
+export default function VenueMap(props: Props) {
+  if (!needsGoogleFrame()) return <GoogleVenueMap {...props} />
+  const selected = props.places.find((place) => place.id === props.selectedId)
+  return (
+    <>
+      <HostedGoogleMap
+        title="Map of venue results"
+        view={{
+          kind: 'venues',
+          places: props.places,
+          selectedId: props.selectedId,
+          canSearchArea: !!props.onSearchArea,
+        }}
+        onAction={(event) => {
+          if (event.action === 'bounds') props.onSearchArea?.(event.bounds)
+          if (event.action !== 'select' && event.action !== 'post') return
+          const place = props.places.find((item) => item.id === event.id)
+          if (event.action === 'select' && (place || event.id === null)) props.onSelect(event.id)
+          if (event.action === 'post' && place) props.onPost(place)
+        }}
+      />
+      {selected && props.renderPlans?.(selected)}
+    </>
   )
 }

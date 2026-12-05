@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.plannd.mobile.test",
+      "sha256_cert_fingerprints": [
+        "CA:88:B1:3F:E9:6F:7C:79:14:61:2C:5B:1F:D3:4A:F3:10:58:E6:85:AD:08:E1:B6:91:E7:1D:19:F2:55:1D:04"
+      ]
+    }
+  }
+]

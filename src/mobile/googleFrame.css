@@ -1,0 +1,11 @@
+html,
+body {
+  margin: 0;
+  min-height: 0;
+  background: transparent;
+}
+#maps-root .map-panel {
+  margin: 0;
+  height: 100dvh;
+  min-height: 0;
+}

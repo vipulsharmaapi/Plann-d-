@@ -1,7 +1,8 @@
+import { useVenuePhoto } from '../hooks/useVenuePhoto'
 import { useContext, useEffect, useState } from 'react'
 import { ExternalLink, ImageOff, MapPin, Star, Utensils, ChevronDown } from 'lucide-react'
 import type { Intent } from '../types'
-import { photoUrl, safeExternalUrl } from '../lib/venues'
+import { safeExternalUrl } from '../lib/venues'
 import { PlanVenueContext, usePlanVenue } from '../hooks/usePlanVenue'
 
 export default function VenueDetails({ intent }: { intent: Intent }) {
@@ -17,7 +18,7 @@ export default function VenueDetails({ intent }: { intent: Intent }) {
 
   const photos = place?.photos?.slice(0, 5) ?? []
   const photo = photos[photoIndex],
-    image = photo && photoUrl(photo)
+    image = useVenuePhoto(photo)
   const maps =
     safeExternalUrl(place?.googleMapsLinks?.placeUri ?? place?.googleMapsUri) ??
     `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(intent.venueName + ', Jaipur')}${intent.googlePlaceId ? `&query_place_id=${encodeURIComponent(intent.googlePlaceId)}` : ''}`

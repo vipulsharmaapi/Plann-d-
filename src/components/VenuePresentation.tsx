@@ -1,8 +1,8 @@
+import { useVenuePhoto } from '../hooks/useVenuePhoto'
 import { useState } from 'react'
 import { Building2, CheckCircle2, Coffee, Search } from 'lucide-react'
 import {
   JAIPUR_AREAS,
-  photoUrl,
   safeExternalUrl,
   venueNeighbourhood,
   type DiscoverableVenue,
@@ -71,7 +71,7 @@ export function VenuePhoto({
   compact?: boolean
 }) {
   const photo = place.photos?.[0]
-  const url = photo ? photoUrl(photo) : null
+  const url = useVenuePhoto(photo)
   const [failed, setFailed] = useState<string | null>(null)
   return (
     <div className={`venue-photo ${compact ? 'compact' : ''}`}>

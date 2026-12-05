@@ -1,3 +1,4 @@
+import { checkpointStorage, isPlanId } from './platform'
 import { useSyncExternalStore } from 'react'
 
 const EVENT = 'plannd:navigate'
@@ -35,22 +36,27 @@ export function useUrlValue(key: string, fallback = '') {
   ] as const
 }
 
-// Tab-local intent checkpoint. No password, code or private profile data.
+// Only the public destination is needed to resume a protected action.
 export function readAuthIntent(): {
   action: 'post' | 'plan'
   venue?: import('../types').VenueDraft
+  planId?: string
   at: number
 } | null {
   try {
-    const data = JSON.parse(sessionStorage.getItem('plannd:auth-intent') || 'null')
+    const storage = checkpointStorage()
+    const data = JSON.parse(storage.getItem('plannd:auth-intent') || 'null')
     if (
       !data ||
       !['post', 'plan'].includes(data.action) ||
       !Number.isFinite(data.at) ||
       Date.now() - data.at > 1800000 ||
-      data.at > Date.now() + 60000
-    )
+      data.at > Date.now() + 60000 ||
+      (data.planId !== undefined && !isPlanId(data.planId))
+    ) {
+      storage.removeItem('plannd:auth-intent')
       return null
+    }
     if (
       data.venue &&
       (typeof data.venue.venueName !== 'string' ||
@@ -71,12 +77,19 @@ export function rememberAuthIntent(
   venue?: import('../types').VenueDraft | null,
 ) {
   try {
+    const storage = checkpointStorage()
+    const planId = action === 'plan' ? new URLSearchParams(location.search).get('p') : null
     if (action)
-      sessionStorage.setItem(
+      storage.setItem(
         'plannd:auth-intent',
-        JSON.stringify({ action, venue, at: Date.now() }),
+        JSON.stringify({
+          action,
+          venue,
+          planId: isPlanId(planId) ? planId : undefined,
+          at: Date.now(),
+        }),
       )
-    else sessionStorage.removeItem('plannd:auth-intent')
+    else storage.removeItem('plannd:auth-intent')
   } catch {
     /* Auth still works when optional browser storage is unavailable. */
   }

@@ -1,9 +1,66 @@
+import { needsGoogleFrame, placesOperation } from '../mobile/googleFrame'
 import { haversineKm } from './geo'
 import type { ActivityKey, Intent, VenueDraft } from '../types'
 
 export type VenueLocation = Pick<Intent, 'venueName' | 'googlePlaceId' | 'lat' | 'lng'>
 
 const key = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined
+const JAIPUR_CENTER: [number, number] = [75.7873, 26.8905]
+
+export interface VenueResult {
+  name: string
+  placeId?: string
+  label: string
+  lat: number
+  lng: number
+}
+
+const nearJaipur = (v: VenueResult) =>
+  Math.abs(v.lat - JAIPUR_CENTER[1]) < 0.55 && Math.abs(v.lng - JAIPUR_CENTER[0]) < 0.55
+
+// Google Places (New) Text Search — much better coverage of Indian venues.
+// Used automatically when VITE_GOOGLE_MAPS_API_KEY is set.
+export async function searchVenuesGoogle(q: string, signal: AbortSignal): Promise<VenueResult[]> {
+  if (needsGoogleFrame()) return placesOperation({ action: 'suggest', query: q }, signal)
+  const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+    method: 'POST',
+    signal,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': key!,
+      'X-Goog-FieldMask': 'places.id,places.displayName,places.formattedAddress,places.location',
+    },
+    body: JSON.stringify({
+      textQuery: `${q}, Jaipur`,
+      locationBias: {
+        circle: {
+          center: { latitude: JAIPUR_CENTER[1], longitude: JAIPUR_CENTER[0] },
+          radius: 50000,
+        },
+      },
+      pageSize: 6,
+    }),
+  })
+  if (!res.ok) throw new Error(`places ${res.status}`)
+  const json = await res.json()
+  return (
+    (json.places ?? []) as Array<{
+      id: string
+      displayName?: { text?: string }
+      formattedAddress?: string
+      location: { latitude: number; longitude: number }
+    }>
+  )
+    .map((p) => ({
+      placeId: p.id,
+      name: p.displayName?.text || q,
+      label: (p.formattedAddress ?? '').split(',').slice(0, 2).join(',').trim(),
+      lat: p.location.latitude,
+      lng: p.location.longitude,
+    }))
+    .filter(nearJaipur)
+}
+
 export function safeExternalUrl(value?: string | null): string | null {
   if (!value || value.length > 2048) return null
   try {
@@ -201,6 +258,8 @@ export async function discoverVenues(
   pageToken?: string,
   bounds?: VenueBounds,
 ): Promise<{ places: DiscoverableVenue[]; nextPageToken?: string }> {
+  if (needsGoogleFrame())
+    return placesOperation({ action: 'search', selection, pageToken, bounds }, signal)
   if (!key) throw new Error('Venue search is not configured')
   const textQuery =
     typeof selection === 'string'
@@ -294,6 +353,13 @@ export async function loadVenue(
   plan: VenueLocation,
   signal: AbortSignal,
 ): Promise<VenueDetails | null> {
+  if (needsGoogleFrame()) {
+    const { venueName, googlePlaceId, lat, lng } = plan
+    return placesOperation(
+      { action: 'details', plan: { venueName, googlePlaceId, lat, lng } },
+      signal,
+    )
+  }
   if (!key) return null
   let id = plan.googlePlaceId
   if (!id) {

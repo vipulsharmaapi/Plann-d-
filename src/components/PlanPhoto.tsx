@@ -1,6 +1,7 @@
+import { useVenuePhoto } from '../hooks/useVenuePhoto'
 import { useState } from 'react'
 import { MapPin } from 'lucide-react'
-import { photoUrl, safeExternalUrl, type VenueDetails } from '../lib/venues'
+import { safeExternalUrl, type VenueDetails } from '../lib/venues'
 
 export default function PlanPhoto({
   place,
@@ -12,7 +13,7 @@ export default function PlanPhoto({
   loading?: boolean
 }) {
   const photo = place?.photos?.[0]
-  const url = photo ? photoUrl(photo) : null
+  const url = useVenuePhoto(photo)
   const [failed, setFailed] = useState<string | null>(null)
   return (
     <figure className="plan-photo">

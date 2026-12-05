@@ -1,3 +1,5 @@
+import { isAndroidApp, isPlanId } from './lib/platform'
+import { readPendingAuth, rememberPendingAuth } from './lib/authFlow'
 import { navigate, useUrlParams, readAuthIntent, rememberAuthIntent } from './lib/navigation'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { CalendarDays, Compass, Inbox, MapPin, Plus, X } from 'lucide-react'
@@ -65,6 +67,51 @@ export default function App() {
   const [afterAuth, setAfterAuth] = useState<'post' | 'plan' | null>(
     () => readAuthIntent()?.action ?? null,
   )
+  const [recoverAuth, setRecoverAuth] = useState(false)
+  const [resumeSession, setResumeSession] = useState(false)
+  useEffect(() => {
+    if (!isAndroidApp()) return
+    let active = true
+    let stop: (() => void) | undefined
+    function enterPlan(id: string) {
+      const intent = readAuthIntent()
+      if (intent?.planId !== id) {
+        rememberAuthIntent(null)
+        setAfterAuth(null)
+        setAuthOpen(false)
+        setRecoverAuth(false)
+        setResumeSession(false)
+      }
+      setPostOpen(false)
+      setProfileOpen(false)
+      setHelpOpen(false)
+      setChat(null)
+      setPeek(null)
+      setNotice('')
+      navigate({ p: id, view: null, browse: null }, 'push', { planndPlan: true })
+    }
+    function launch(id: string | null) {
+      const intent = readAuthIntent()
+      const planId = id ?? intent?.planId
+      if (planId) enterPlan(planId)
+      if ((!id || id === intent?.planId) && (intent || readPendingAuth())) {
+        setRecoverAuth(true)
+      }
+    }
+    void import('./lib/androidNavigation').then(({ listenToAndroidNavigation }) => {
+      if (active) stop = listenToAndroidNavigation(launch, enterPlan)
+    })
+    return () => {
+      active = false
+      stop?.()
+    }
+  }, [])
+  useEffect(() => {
+    if (!recoverAuth || auth.loading) return
+    setResumeSession(!!auth.session)
+    setAuthOpen(true)
+    setRecoverAuth(false)
+  }, [recoverAuth, auth.loading, auth.session])
   const [planKey, setPlanKey] = useState(0)
   const planReturn = useRef<{ scroll: number; focus: HTMLElement | null } | null>(null)
   const openPlan = useCallback((intent: Intent) => {
@@ -85,7 +132,7 @@ export default function App() {
   const fetchPlan = useCallback(async (id: string) => {
     setLinkLoading(true)
     try {
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      if (!isPlanId(id)) {
         setNotice('This plan link is invalid. Browse upcoming plans below.')
         return null
       }
@@ -200,7 +247,17 @@ export default function App() {
       setAuthOpen(true)
     }
   }
+  function closeAuth() {
+    setAuthOpen(false)
+    if (isAndroidApp()) {
+      setResumeSession(false)
+      setAfterAuth(null)
+      rememberAuthIntent(null)
+      rememberPendingAuth(null)
+    }
+  }
   function signedIn() {
+    setResumeSession(false)
     setAuthOpen(false)
     if (afterAuth === 'post') setPostOpen(true)
     if (afterAuth === 'plan')
@@ -498,7 +555,8 @@ export default function App() {
                   ? `Sign in to plan at ${venuePrefill.venueName}.`
                   : undefined
             }
-            onClose={() => setAuthOpen(false)}
+            resumeSession={resumeSession}
+            onClose={closeAuth}
             onSignedIn={signedIn}
             onHelp={() => setHelpOpen(true)}
           />

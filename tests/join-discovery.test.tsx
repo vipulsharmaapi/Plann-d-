@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from 'vitest'
+import { Capacitor } from '@capacitor/core'
+import { rememberPendingAuth } from '../src/lib/authFlow'
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { matchesPlan, plansAtVenue, activeCategories } from '../src/lib/planDiscovery'
@@ -31,6 +33,12 @@ const { plan, discover, fetchPlan } = vi.hoisted(() => ({
   } as Intent,
   discover: vi.fn(),
   fetchPlan: vi.fn(),
+}))
+vi.mock('@capacitor/app', () => ({
+  App: {
+    getLaunchUrl: async () => undefined,
+    addListener: async () => ({ remove: vi.fn() }),
+  },
 }))
 vi.mock('../src/lib/venues', async (original) => ({
   ...(await original<typeof import('../src/lib/venues')>()),
@@ -194,4 +202,36 @@ test('the chosen venue survives interrupted authentication and expires after thi
     JSON.stringify({ ...checkpoint, at: Date.now() - 1800001 }),
   )
   expect(readAuthIntent()).toBeNull()
+})
+
+test('restores the selected plan and outstanding email-code dialog on Android cold launch', async () => {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, value: string) => store.set(k, value),
+    removeItem: (k: string) => store.delete(k),
+  })
+  const platform = vi.spyOn(Capacitor, 'getPlatform').mockReturnValue('android')
+  try {
+    history.replaceState(null, '', '/?p=' + plan.id)
+    rememberAuthIntent('plan')
+    rememberPendingAuth({ email: 'guest@example.com', step: 'code', sentAt: Date.now() })
+    sessionStorage.clear()
+    history.replaceState(null, '', '/')
+    fetchPlan.mockResolvedValue({ data: plan, error: null })
+    render(<App />)
+    await screen.findByRole('dialog', { name: 'Sign in to Plann’d' })
+    await waitFor(() => expect(document.title).toContain(plan.title))
+    expect(screen.getByLabelText('Verification code')).toBeTruthy()
+    expect(screen.getByText('guest@example.com')).toBeTruthy()
+    expect(location.search).toBe('?p=' + plan.id)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Close Sign in to Plann’d' }))
+    expect(readAuthIntent()).toBeNull()
+    expect(store.has('plannd:pending-email')).toBe(false)
+    expect(screen.getByRole('heading', { name: plan.title, level: 1 })).toBeTruthy()
+  } finally {
+    cleanup()
+    platform.mockRestore()
+    vi.unstubAllGlobals()
+  }
 })

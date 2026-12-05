@@ -75,6 +75,15 @@ export function createApp({
     res.set('Referrer-Policy', 'strict-origin-when-cross-origin')
     next()
   })
+  app.get('/android-maps.html', (_req, res, next) => {
+    res.set('Content-Security-Policy', "frame-ancestors https://localhost; object-src 'none'; base-uri 'none'")
+    res.set('Cache-Control', 'no-cache')
+    next()
+  })
+  // Serve the Android association without making other dotfiles public.
+  app.get('/.well-known/assetlinks.json', (_req, res) =>
+    res.type('json').sendFile(resolve(root, '.well-known/assetlinks.json'), { dotfiles: 'allow' }),
+  )
   app.get('/healthz', (_req, res) => res.set('Cache-Control', 'no-store').json({ ok: true }))
   app.get('/og/site.png', (_req, res) =>
     res

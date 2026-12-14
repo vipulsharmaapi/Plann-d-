@@ -1,12 +1,13 @@
 # Explore and plan details
 
-Mode: Operate. Authority: Plann’d v.02 Figma page 141:730 and its numbered handoff. Code-led implementation of a pinned design; no concept seed is required.
+The website builds on Plann’d v.02 Figma page 141:730 and its numbered handoff. The original frames are 141:732, 141:856, 143:1258, 143:1472 and their pending states. The current discovery layouts are in `src/discovery.css`, `src/components/plan-detail.css` and `src/components/venues-refresh.css`.
 
 ## Direction contract
 
-THESIS: Make joining an existing Jaipur plan understandable on the first visit.
-OWN-WORLD: Retain Bricolage Grotesque, Instrument Sans, berry #822c51, ink #34212f, blush #fff1e8 and the approved compact Jaipur panorama.
-STORY: Read what the product does, explore upcoming plans, view a real plan and request a place. Hosting is the secondary main action; venue discovery is a quiet link.
-FIRST VIEWPORT: Navigation 80 px desktop / 66 px mobile, illustration hero 210 / 230 px, Explore plans and Post a plan actions, upcoming heading and three simple filter controls. Three photo-led cards across desktop; compact photo/facts and host/action footer on mobile. Details use a centered 710 px column with public content and one primary join action.
-FORM: Follow Figma nodes 141:732, 141:856, 143:1258, 143:1472 and pending counterparts. Seed: none (pinned user design).
-INTERACTION: Explore plans scrolls and focuses the results heading, reduced motion respected. View plan preserves query and return position. Protected actions retain auth intent. Pending requests appear only after server confirmation. Additional filters and existing tools remain available through quieter disclosures.
+- Put plans with open spots first. Keep the host, venue, time in IST and availability easy to scan before requesting a place.
+- Use Bricolage Grotesque and Instrument Sans, berry #a0324c, ink #381f29, wine #542133 and warm paper #fffcf8. Pair the Jaipur panorama with a subtle Sanganeri print.
+- Keep search in the illustrated header. Explore plans focuses the results heading and respects reduced motion. Show Activity, Date and Filters with a populated feed. Offer Map only for matching plans. Keep Venues beside populated results and Places to meet below the feed.
+- Distinguish a quiet day from a failed request or an unmatched search. Offer Post a plan for an empty live feed and carry unmatched queries into venue search. Use the café, badminton and board game photos as category shortcuts.
+- Show three cards across wide screens, two on tablets and compact rows on phones. Details pair the photo and facts on desktop and stack them at 850px and below. Keep Share and Save near Back to plans. Preserve the prior query and scroll position.
+- Keep one main join action. Protected actions retain their destination. Show pending requests only after server confirmation.
+- Link the website header and footer to `/android/`. Omit both download links inside the Android app.

@@ -2,14 +2,16 @@
 name: 'Plann’d'
 description: 'Warm, clear discovery of small social plans in Jaipur.'
 colors:
-  ink: '#34212f'
-  berry: '#822c51'
-  rose: '#f4e7eb'
+  ink: '#381f29'
+  wine: '#542133'
+  paper: '#fffcf8'
+  berry: '#a0324c'
+  rose: '#f9e7e5'
   white: '#ffffff'
-  surface: '#fbf8fa'
-  line: '#e9e1e5'
-  muted: '#75646f'
-  berry-hover: '#6b2041'
+  surface: '#fbf5f1'
+  line: '#eaded9'
+  muted: '#705c60'
+  berry-hover: '#82243c'
   rose-hover: '#f8f0f4'
   focus: '#b86085'
   field-line: '#d7cad1'
@@ -18,8 +20,8 @@ colors:
   secondary-line: '#cebcc5'
   switch-surface: '#f7f2f5'
   venue: '#695761'
-  header-blush: '#fff1e8'
-  header-line: '#f4e3d9'
+  header-blush: '#fcece2'
+  header-line: '#f1e1d8'
 typography:
   display:
     fontFamily: 'Bricolage Grotesque Variable, sans-serif'
@@ -53,10 +55,10 @@ typography:
     letterSpacing: '-0.025em'
   explore-display:
     fontFamily: 'Bricolage Grotesque Variable, sans-serif'
-    fontSize: '38px'
-    fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: '-0.02em'
+    fontSize: 'clamp(42px, 4.25vw, 68px)'
+    fontWeight: 760
+    lineHeight: 1.04
+    letterSpacing: '-0.04em'
   card-title:
     fontFamily: 'Bricolage Grotesque Variable, sans-serif'
     fontSize: '23px'
@@ -71,16 +73,16 @@ typography:
     letterSpacing: '-0.02em'
   detail-title:
     fontFamily: 'Bricolage Grotesque Variable, sans-serif'
-    fontSize: '36px'
+    fontSize: 'clamp(30px, 3.2vw, 44px)'
     fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: '-0.02em'
+    lineHeight: 1.08
+    letterSpacing: '-0.035em'
   detail-title-mobile:
     fontFamily: 'Bricolage Grotesque Variable, sans-serif'
-    fontSize: '28px'
+    fontSize: '30px'
     fontWeight: 700
-    lineHeight: 1.15
-    letterSpacing: '-0.02em'
+    lineHeight: 1.08
+    letterSpacing: '-0.035em'
   body:
     fontFamily: 'Instrument Sans Variable, sans-serif'
     fontSize: '16px'
@@ -127,6 +129,7 @@ rounded:
   row: '12px'
   photo: '13px'
   map: '14px'
+  card: '16px'
   dialog: '18px'
   circle: '50%'
 spacing:
@@ -156,17 +159,17 @@ components:
     rounded: '{rounded.button}'
     padding: '12px 20px'
   button-post:
-    backgroundColor: '{colors.white}'
-    textColor: '{colors.ink}'
+    backgroundColor: '{colors.berry}'
+    textColor: '{colors.white}'
     typography: '{typography.mode-label}'
-    rounded: '{rounded.control}'
-    padding: '0 16px'
+    rounded: '{rounded.row}'
+    padding: '0 18px'
   search-field:
     backgroundColor: '{colors.white}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.control}'
-    padding: '0 16px'
-    height: '50px'
+    rounded: '{rounded.card}'
+    padding: '7px 7px 7px 19px'
+    height: '62px'
   form-field:
     backgroundColor: '{colors.white}'
     textColor: '{colors.ink}'
@@ -176,15 +179,16 @@ components:
   plan-filter:
     backgroundColor: '{colors.white}'
     textColor: '{colors.ink}'
-    rounded: '{rounded.button}'
-    padding: '0 30px 0 12px'
+    rounded: '{rounded.row}'
+    padding: '0 30px 0 14px'
     height: '44px'
   discovery-primary:
     backgroundColor: '{colors.berry}'
     textColor: '{colors.white}'
     typography: '{typography.mode-label}'
-    rounded: '{rounded.field}'
-    padding: '12px 20px'
+    rounded: '11px'
+    padding: '10px 19px'
+    height: '48px'
   venue-search-field:
     backgroundColor: '{colors.white}'
     textColor: '{colors.ink}'
@@ -203,15 +207,14 @@ components:
     rounded: '{rounded.circle}'
   plan-card:
     textColor: '{colors.ink}'
-    padding: '0 0 12px'
+    rounded: '{rounded.card}'
+    backgroundColor: '{colors.white}'
   plan-card-photo:
     backgroundColor: '{colors.surface}'
-    rounded: '{rounded.control}'
-    height: '180px'
+    rounded: '{rounded.card}'
   plan-detail-photo:
     backgroundColor: '{colors.surface}'
-    rounded: '{rounded.row}'
-    height: '240px'
+    rounded: '{rounded.card}'
   navigation-active:
     textColor: '{colors.berry}'
   plan-row:
@@ -245,19 +248,19 @@ components:
 
 **Creative North Star: "A Jaipur Courtyard"**
 
-Plann’d feels like an invitation to spend an easy evening nearby. White space, aubergine text and rose selection surfaces create a warm, composed interface. The compact Jaipur panorama and warm blush header bring local character; clear plan and venue facts remain the focus.
+Plann’d puts Jaipur plans with open spots first. A broad illustration of Hawa Mahal and the hillside, a subtle Sanganeri print and a warm paper background frame the search. Real venue photos, named hosts and clear times help people choose a plan.
 
-This is the established world, extended by the approved v.02 handoff against the existing production services. The north-star phrase is descriptive shorthand inherited from the design, not a new brand claim. Preserve the fonts, compact illustrated header and clear visual hierarchy while presenting real accounts, plans, venues and request states. Product behavior and truth boundaries live in `PRODUCT.md`.
+The website builds on the approved v.02 handoff. Keep the two typefaces, Jaipur artwork and established account, hosting and request flows. Product behavior and data boundaries live in `PRODUCT.md`.
 
 **Key Characteristics:**
 
-- Warm blush navigation, rose selection and aubergine text on a white workspace.
+- Warm paper navigation, wine headings, rose selection and berry actions.
 - Expressive Bricolage headings paired with clear Instrument Sans UI text.
 - The approved Jaipur panorama, attributed venue photography and restrained Lucide outline icons.
 - Flat photographic cards and rows, tonal selection and elevation for floating controls.
-- Clear first-visit actions, responsive plan cards and a dedicated public plan-detail column.
+- Search above the feed, quiet venue shortcuts and one clear action on each plan detail page.
 
-Authority: `../plannd-redesign/releases/v.02/HANDOFF.md`, `frame-index.json` and exports, reconciled with the effective final v.02 cascade in `src/index.css`, `src/App.tsx`, Explore, PlanCard, PlanPhoto, PlanDetail, JoinSection and PlanContext, plus the retained venue, posting, account and avatar components. The Figma entry is [Plann’d v.02](https://www.figma.com/design/xnIljT9gfTgCZzFcuesGl8/Plann-d?node-id=141-2308); `.impeccable/surfaces/explore.md` holds the surface contract and `.impeccable/review/v02/` the implementation evidence. Earlier handoffs remain historical authority for unchanged components. Frontmatter owns reusable primitives; `.impeccable/design.json` carries extensions and isolated component previews.
+The original [Plann’d v.02 design](https://www.figma.com/design/xnIljT9gfTgCZzFcuesGl8/Plann-d?node-id=141-2308) is documented in `../plannd-redesign/releases/v.02/HANDOFF.md`, `frame-index.json`, the exports and `.impeccable/review/v02/`. For the website refresh, use `.impeccable/surfaces/explore.md`, `src/discovery.css`, `src/components/plan-detail.css` and `src/components/venues-refresh.css` alongside the shared styles in `src/index.css`. Earlier handoffs cover unchanged surfaces. Frontmatter defines reusable primitives and `.impeccable/design.json` contains extensions and isolated previews.
 
 ## Colors
 
@@ -265,7 +268,7 @@ Deep foregrounds, berry actions and soft rose support surfaces make the interfac
 
 ### Primary
 
-- **Courtyard Berry** (`berry`): primary actions, active navigation, open spots and selected map markers.
+- **Courtyard Berry** (`berry`) highlights actions, active navigation, card times and selected map markers.
 - **Deep Berry** (`berry-hover`): enabled primary-action hover.
 - **Rose Focus** (`focus`): visible keyboard focus.
 
@@ -273,16 +276,16 @@ Deep foregrounds, berry actions and soft rose support surfaces make the interfac
 
 - **Soft Rose** (`rose`): selected map-list plan rows, venue rows and quiet supporting states.
 - **Rose Mist** (`rose-hover`): plan-row hover.
-- **Jaipur Blush** (`header-blush`): navigation and compact panorama background; it remains behind readable copy if the decorative image fails.
+- **Jaipur Blush** (`header-blush`) sits behind the panorama and remains visible while the artwork loads.
 
 ### Neutral
 
 - **Aubergine Ink** (`ink`): primary text and toast background.
-- **White** (`white`): the page, fields, navigation, photo labels and raised controls.
+- **Paper** (`paper`) covers the page and navigation. **Wine** (`wine`) defines discovery headings. **White** (`white`) separates cards, fields and raised controls from the page.
 - **Rose Paper** (`surface`): disclosure panels, filters and quiet support surfaces.
 - **Mauve Grey** (`muted`) and **Venue Grey** (`venue`): secondary explanations and venue facts.
 - **Rose Divider** (`line`): list, field and disclosure separators.
-- **Blush Divider** (`header-line`): the header separator and unresolved-account placeholder.
+- **Blush Divider** (`header-line`) separates the header from the page.
 - **Control Strokes** (`field-line`, `search-line`, `date-line`, `secondary-line`): the distinct field, search, date and secondary-action borders.
 - **Switch Paper** (`switch-surface`): the retained venue List/Map track.
 
@@ -299,31 +302,31 @@ Both are loaded from local Fontsource dependencies. Bricolage carries the inform
 
 ### Hierarchy
 
-- **Display:** the plan-home invitation uses `explore-display`, reducing to 30px on phone while retaining its 1.15 line height and −0.02em tracking. The retained venue invitation uses `display` and `display-mobile`, with its existing 34px intermediate and 29px narrow-phone variants. Hero minimum heights allow copy to grow.
-- **Headline:** upcoming plans uses 28px on desktop and 23px on phone; dedicated plan details use `detail-title` and `detail-title-mobile`. Retained section headings use `headline`; join review uses 28px.
+- **Display.** The plan-home headline uses `explore-display` and scales from 29px to 38px on phones. The venue heading scales from 30px to 44px.
+- **Headlines.** Upcoming plans scales from 26px to 34px on desktop. The public plan title uses `detail-title`, dropping to 26px on short phones.
 - **Title:** cards use `card-title` and `card-title-mobile`, with explicit weight 700. `venue-title` remains the venue-row heading; `title` and `title-mobile` remain for the retained map-list and My plans rows.
 - **Body:** the page uses `body`; dedicated plan descriptions use 16px with a 1.45 line height. `description` remains the retained prose style outside that override. Metadata uses 12–16px according to role.
-- **Label:** form fields use `label`; filter labels use weight 500. Mobile input and select text is at least 16px, including the simple and expanded plan filters. Desktop navigation is 16px; phone bottom navigation is 10px below icons.
-- **Button:** prominent actions use `button`; first-visit, venue and account/auth controls use the quieter `mode-label` weight. The dedicated join action and card View plan button use 15px, weight 500. Selected navigation and retained row availability use weight 650 where implemented.
-- **Wordmark:** use `wordmark`, reducing to 29px in the phone header.
+- **Labels.** Use 16px text in search and expanded filter fields. Compact Activity and Date selectors use 14px. Desktop navigation uses 15px and bottom navigation uses 12px.
+- **Buttons.** The dedicated join action uses 16px at weight 650. The card action uses weight 600.
+- **Wordmark.** The phone header uses 29px, reducing to 26px at 375px and below.
 
 **The Two-Voice Rule.** Use Bricolage for headings and the wordmark; use Instrument Sans for actions, facts, labels and prose.
 
 ## Layout
 
-Main content is centered at a maximum width of 1440px. Desktop side gutters are 48px. Plan-home hero and results use 32px gutters between 701px and 1100px, then 20px at 700px and below; retained venue/account regions use their existing 28px intermediate gutter. Navigation is 80px tall on desktop and 66px on phone; above 1440px its interior can reach 1536px.
+Discovery, navigation and account content share a 1296px maximum width. Horizontal margins scale with viewport width, settling at 20px on phones and 16px at 375px and below. The header is 76px tall on desktop and 64px on phones.
 
-The shared Jaipur hero defaults to a 210px minimum height on desktop and 230px on phone, including plan map mode. The approved panorama is clipped within this band, with a directional blush scrim behind text. The desktop image is 940 × 313px, aligned right and shifted 95px upward; mobile uses 690 × 230px along the bottom, with left position `calc(50% - 425px)`. Below 360px, the plan-home hero grows to at least 280px, with extra bottom clearance and natural text wrapping. These are minimum heights, not text-clipping constraints. The Explore plans and Post a plan actions follow the hero; a quiet Explore venues link accompanies the upcoming-plans heading.
+The Jaipur panorama sits to the right of the invitation and plan search. A subtle Sanganeri print fades behind the copy. On phones the artwork runs below the search field, with room for text to wrap. Search submits to the current result heading and respects reduced motion.
 
-Upcoming plans use three columns above 1100px, two between 701px and 1100px, and one compact row per plan on phone. The grid gap is 30px vertically and 24px horizontally; phone rows are separated by 22px. Filters expose activity, date and Map, with other options in Search & filters. Below 360px, the two selects share a row and Map spans the full next row. Expanded filters form three columns on desktop and one on phone. Inputs and selects retain 16px phone text; action targets remain at least 44px.
+Plans with available spots precede full plans. Within each group, order by start time or by distance when location is available. The feed shows three columns above 1100px, two from 701px through 1100px and compact rows on phones. Cards have 24px gaps on desktop and 14px on phones. Expanded filters form three columns on desktop and one on phones.
 
-Public plan details occupy a centered 710px content column within a 758px maximum outer width and 24px desktop gutters. Phone detail uses 20px gutters, inset rounded photography and an action in the document flow. It is a dedicated page, with Back to plans restoring the prior query, scroll and focus. It is not a fixed-bottom plan-detail sheet. Bottom navigation retains safe-area padding and scroll-content clearance. Plan map mode retains the existing map/list composition; the visible Map/List control sits with the simple filters on all widths.
+Public plan details use two columns within 1160px. The image stays visible while the details scroll. At 850px and below, the photo and facts stack in a single column up to 660px wide. The primary action stays in the document flow. Back to plans restores the previous query, position and focus. Keep content clear of fixed bottom navigation.
 
-Venue discovery retains its 604:704 desktop columns and 36px gap, reduced to 24px at intermediate widths. Below 900px, venue selection opens a dedicated detail composition: the hero, return action, search and results toolbar yield to detail and a Back control. These are surface-specific measurements, not a compulsory template for every screen.
+At 900px and above, venue discovery uses a 604:704 list and sticky detail split with a 24px to 48px gap. On smaller screens, selected venue details replace the list and search tools until Back to venues restores them.
 
 Normal sheets use a 38rem maximum width and 90dvh maximum height; at 640px they meet the bottom edge and may reach 94dvh. Posting uses a 660px desktop maximum and 28px inset; its venue picker expands the same Sheet to 790px. Both become full-height, square-cornered surfaces at 700px and below, with 24px/20px padding and safe-area clearance. Picker actions remain sticky within that surface. Paired post fields stack below 380px. Auth and profile sheets likewise become full height on phone, with desktop maximum widths of 520px and 800px respectively.
 
-Venue search has two labelled fields plus a visible submit action on desktop, stacking into one column with a full-width action on phone. Account gates are centered content groups with a 500px maximum width; their primary action fills the available width on phone. Spacing tokens record repeated steps rather than a compulsory universal grid. Keep related facts together and leave sufficient clearance for fixed navigation and sticky actions.
+The venue search form shows two labelled fields and a submit button. On phones, the query fills the first row and the neighbourhood shares a row with Search venues. Activity shortcuts scroll horizontally on smaller screens.
 
 ## Elevation & Depth
 
@@ -335,7 +338,7 @@ State feedback is brief: button colors transition over 150ms and marker scale ov
 
 ## Shapes
 
-Use the existing gently rounded family: compact badges, fields, buttons, controls, rows, photography, maps and dialogs each have a measured role. Fields use `field`, primary actions use `button`, plan rows use `row`, and large photos/maps use their respective clipping radii. Circles represent faces, initials, icon controls and plan pins. Plan-card photography uses the control radius; dedicated detail photography uses the row radius.
+Use the established shape tokens for controls and rows. Plan cards and large photos have 16px outer corners. Small phone photos use 11px corners. Avatars, initials and plan pins stay circular.
 
 Phone plan-detail photography stays inset and rounded; retained mobile map imagery may reach the viewport edge. Production sheets use `dialog` corners, while full-screen posting/picker, auth and profile sheets remove them. Preserve these responsive exceptions. Lucide SVG icons supply the interface’s outline language; do not replace them with typographic glyphs.
 
@@ -343,31 +346,31 @@ Phone plan-detail photography stays inset and rounded; retained mobile map image
 
 ### Buttons
 
-Direct, berry primary actions use `button-primary` and a 48px minimum height. The first-visit action pair uses `discovery-primary` with its 44px minimum override. Their default width is intrinsic; join actions and explicit full-width controls fill their container. Secondary actions use the fine secondary stroke, berry text and at least 44px height. Post a plan retains the outlined header variant.
+Primary actions use berry and fill their container for joining. The desktop header has a filled Post a plan button. Supporting actions have a minimum 44px target. The hero submit uses a 48px target, reducing to 44px on phones.
 
-Enabled primary hover darkens the fill. Disabled primary actions use 0.45 opacity; prevent duplicate writes while busy. Pending join requests are presented as explanatory text plus Withdraw request, not as an accepted place. Cancelled and ended plans show Cancelled or Ended in the host/availability area instead of advertising open spots. Keep Share plan beneath the main join state as a quieter text action. Pending uses a soft-rose Request sent status, the host-confirmation explanation, a full-width View my plans action and the retained Withdraw request control.
+Enabled primary hover darkens the fill. Disabled primary actions use 0.45 opacity; prevent duplicate writes while busy. Pending join requests are presented as explanatory text plus Withdraw request, not as an accepted place. Cancelled and ended plans show Cancelled or Ended in the host/availability area instead of advertising open spots. Group Share and Save beside Back to plans, with accessible icon buttons on narrow phones. Pending uses a soft-rose Request sent status, the host-confirmation explanation, a full-width View my plans action and the retained Withdraw request control.
 
-Keyboard focus uses a 3px Rose Focus outline with 3px offset. Search uses a 2px focus-within outline with 2px offset. Icon-only actions require accessible labels and visible focus.
+Keyboard focus uses a 3px Rose Focus outline with 3px offset. Search uses a 2px berry focus outline with a 3px offset. Icon-only actions require accessible labels and visible focus.
 
 ### Chips and filters
 
-The visible plan filters are labelled native activity/date selects and a Map/List button, each with a 44px target. Retained categories and badges keep their established states where used. Expanded production filters retain visible labels, semantic inputs and the quiet Rose Paper panel. Phone controls wrap before important labels shrink or truncate.
+Keep Activity, Date and Filters together when the feed contains plans. Only show Map/List with matching results. An unmatched search offers Clear filters and Find a venue, passing the query and area into venue discovery. An empty live feed offers Post a plan. Loading and failed requests have distinct states.
 
 ### Cards and plan rows
 
-Plan cards are flat articles with an explicit View plan button. Desktop photography sits above a 23px bold title and the time, venue and availability; the host and action share a footer. Phone photography becomes an 88 × 116px crop beside the facts, with the same footer below. Card images are 180px tall on desktop, and a thin divider closes each card. Host text wraps without compressing the action. The action is 132px wide, reducing to 112px below 360px.
+Cards show the IST time range, title, venue, available spots and host. View plan extends across the card while keeping photo credits clickable. Desktop photos use a 2.08 aspect ratio above the facts. On phones the photo takes 28% of the row beside the facts. The footer pairs the host with View plan.
 
-Dedicated plan detail opens with provider photography, a save control, title, venue, real host/availability, description, time/place and one primary join action. Its photo is 240px high on desktop and 210px on phone. Google Maps and author attribution stay visible on the photograph; missing/loading/failed imagery uses the labelled MapPin fallback. Detail photography shares its lookup with About the venue. Stored place IDs or one unambiguous exact normalized-name match near the host coordinates establish photo identity; absent matches remain absent. No persistent provider-photo cache is introduced.
+Plan details show the title, host, availability, date, IST time range, Google Maps link, host note and one main action. The photo uses a 6:5 crop on desktop and 2:1 on smaller screens, with a shorter crop on short phones. Keep Google Maps and author credits visible. Use the shared venue lookup, with a stored place ID or a single exact normalized-name match near the host coordinates. Keep missing photos labelled. Do not persist provider images.
 
 The established whole-row plan buttons remain in map mode and My plans, using Soft Rose selection, Rose Mist hover and illustrative activity artwork where already implemented. Those images are not evidence of a named venue. Keep the approved panorama in its decorative header role and real persisted host photographs or the shared fallback chain in identity roles.
 
 ### Inputs and fields
 
-Search is an outlined white surface with search icon and optional clear action. It is 50px tall on desktop and 46px on phone. Forms use visible labels, fine strokes and gently rounded fields. Production `.field` controls use the `form-field` padding; plan-filter controls use the 44px minimum and mobile 16px input/select text. The join introduction remains an optional textarea with a 500-character limit and private-to-host explanation. Errors stay visible near the relevant action and provide recovery when available.
+Search plans, activities or areas in the white hero field. Users can clear the query or submit to focus the results. Keep labels visible in forms. The join introduction is optional, limited to 500 characters and private to the host. Show errors and recovery near the affected action.
 
 ### Navigation
 
-Desktop navigation uses icon/text pairs, berry active text and an underline. Phone navigation has four evenly distributed icon-over-label actions including Post a plan. The blush header retains the wordmark, Jaipur location and actual account/sign-in state. Explore plans and Post a plan form the first-visit action pair below the hero; Explore venues is a quiet labelled link beside Upcoming plans. Venue discovery exposes Back to plans. Plan Map/List is a filter-row action; venue List/Map retains its toolbar track and white selected option. Query state and return position survive the detail and venue journeys.
+Desktop navigation uses an underline and berry text for the active page. Phone navigation has four actions, including Post a plan. The header retains the wordmark, Jaipur location and account state. The website offers Get app in the header and Download Android app in the footer, both pointing to `/android/`. Hide both in the Android app. A Venues shortcut appears beside populated plan results. Places to meet follows the feed, with an Explore venues link and illustrative shortcuts for cafés, badminton courts and board game cafés.
 
 ### Jaipur map and plan preview
 
@@ -381,7 +384,7 @@ Google venue suggestions appear directly beneath the venue field, with names, ad
 
 ### Venue list and detail
 
-Venue rows pair a clipped provider image or a quiet building-icon fallback with the name, returned facts and upcoming-plan count. Selected rows use Soft Rose and retain that fill on hover; unselected hover uses Rose Paper. Desktop thumbnails are 110px square; phone crops are 76 × 100px, reducing below 360px. Photo credits remain beside the content. Details use real provider data and link existing plans into the plan-detail flow; absent ratings, hours and websites remain absent. Make a plan here is a full-width berry action. Map and list share place IDs and results; a missing coordinate removes only the marker.
+Venue rows pair attributed provider photos or a building fallback with returned ratings, addresses and upcoming plan counts. Selected desktop rows have a rose fill. Square thumbnails scale from 90px to 118px on desktop and shrink to 72px on narrow phones. Users can sort results, open matching plans or choose Make a plan here. Map and list share place IDs. Omit unavailable provider facts and skip markers for missing coordinates.
 
 ### Shared avatars
 
@@ -389,7 +392,7 @@ Use the shared Avatar for header, profile, plan rows, host/member and message su
 
 ### Account and sign-in states
 
-Signed-out My plans and Inbox each use a single centered icon/title/explanation/action group with Sign in, Keep exploring and a public-browsing helper. Do not insert signed-in tabs or empty-content messaging into that group. Stable unresolved-session, signed-in loading, empty, failure/retry and populated states remain distinct. Sign-in retains the existing Email code and Password methods, associated inline errors, visible busy/resend feedback and the initiating destination or post draft. No sample code length or countdown from Figma becomes a product rule.
+Signed-out My plans and Inbox use a left-aligned invitation on a blush panel with the Jaipur panorama, Sign in and Keep exploring. Do not insert signed-in tabs or empty-content messaging into that group. Stable unresolved-session, signed-in loading, empty, failure/retry and populated states remain distinct. Sign-in retains the existing Email code and Password methods, associated inline errors, visible busy/resend feedback and the initiating destination or post draft. No sample code length or countdown from Figma becomes a product rule.
 
 ### Sheets and feedback
 
@@ -401,7 +404,7 @@ Production overlays use the shared native Sheet: accessible dialog naming, a Luc
 
 - **Do** preserve the rose/aubergine palette and the Bricolage/Instrument Sans pairing.
 - **Do** keep host, time, Jaipur meeting place and availability easy to scan together.
-- **Do** use the approved compact Jaipur panorama, attributed venue photos for v.02 cards/details and truthful missing-photo states; retained activity artwork remains illustrative.
+- **Do** keep local artwork illustrative, use attributed provider photos for specific venues and label missing photos.
 - **Do** give phone layouts their own composition and clearance for fixed controls.
 - **Do** distinguish selection, hover, focus, saving, pending requests and accepted membership.
 - **Do** preserve Google attribution beside the maps, venue results and photos it describes.

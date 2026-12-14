@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, List, Map } from 'lucide-react'
+import { ArrowLeft, ArrowUpDown, ExternalLink, List, Map, MapPin } from 'lucide-react'
 import { navigate, useUrlValue } from '../lib/navigation'
 import { plansAtVenue } from '../lib/planDiscovery'
 import { useVenues } from '../hooks/useVenues'
@@ -53,20 +53,25 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
     activity ?? search ?? null,
     bounds,
   )
-  const [sortValue] = useUrlValue('vsort', 'relevance')
+  const [sortValue, setSortValue] = useUrlValue('vsort', 'relevance')
   const sort: VenueSort = ['rating', 'reviews'].includes(sortValue)
     ? (sortValue as VenueSort)
     : 'relevance'
   const sorted = useMemo(() => sortVenues(places, sort), [places, sort])
   const [layout, setLayout] = useUrlValue('vlayout', 'list')
   const [pin] = useUrlValue('pin')
-  const selected = sorted.find((place) => place.id === pin) ?? sorted[0]
-  const detailOpen = !!pin && !!selected
+  const pinned = sorted.find((place) => place.id === pin)
+  const selected = pinned ?? sorted[0]
+  const detailOpen = !!pinned && layout !== 'map'
   const listScroll = useRef(0)
   const backRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const detailRef = useRef<HTMLDivElement>(null)
   const lastSelected = useRef<string | null>(null)
   const wasDetailOpen = useRef(detailOpen)
+  useEffect(() => {
+    if (detailRef.current) detailRef.current.scrollTop = 0
+  }, [selected?.id, layout])
   useEffect(() => {
     if (detailOpen && !wasDetailOpen.current && window.innerWidth < 900) {
       requestAnimationFrame(() => {
@@ -113,24 +118,40 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
               ? 'Venues unavailable'
               : `${count} ${count === 1 ? 'venue' : 'venues'} in Jaipur`}
         </p>
-        <div className="view-switch" role="group" aria-label="Venue result view">
-          <button
-            className={layout !== 'map' ? 'active' : ''}
-            aria-pressed={layout !== 'map'}
-            onClick={() => setLayout('list')}
-          >
-            <List size={17} />
-            List
-          </button>
-          <button
-            className={layout === 'map' ? 'active' : ''}
-            aria-pressed={layout === 'map'}
-            onClick={() => setLayout('map')}
-          >
-            <Map size={17} />
-            Map
-          </button>
-        </div>
+        {count > 1 && (
+          <label className="venue-sort">
+            <ArrowUpDown size={15} aria-hidden="true" />
+            <select
+              aria-label="Sort venues"
+              value={sort}
+              onChange={(event) => setSortValue(event.target.value)}
+            >
+              <option value="relevance">Best match</option>
+              <option value="rating">Highest rated</option>
+              <option value="reviews">Most reviewed</option>
+            </select>
+          </label>
+        )}
+        {count > 0 && (
+          <div className="view-switch" role="group" aria-label="Venue result view">
+            <button
+              className={layout !== 'map' ? 'active' : ''}
+              aria-pressed={layout !== 'map'}
+              onClick={() => setLayout('list')}
+            >
+              <List size={17} />
+              List
+            </button>
+            <button
+              className={layout === 'map' ? 'active' : ''}
+              aria-pressed={layout === 'map'}
+              onClick={() => setLayout('map')}
+            >
+              <Map size={17} />
+              Map
+            </button>
+          </div>
+        )}
       </div>
       {state === 'error' && (
         <div role="alert" className="venue-feedback">
@@ -170,7 +191,7 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
                 <VenueRow
                   key={place.id}
                   place={place}
-                  selected={selected?.id === place.id}
+                  selected={(layout === 'map' ? pin : selected?.id) === place.id}
                   onSelect={() => select(place.id)}
                   plans={plansAtVenue(intents, place.id, place).length}
                 />
@@ -189,7 +210,7 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
               Photos, ratings &amp; place details from Google Maps.
             </p>
           </div>
-          <div className="venue-detail-column">
+          <div ref={detailRef} className="venue-detail-column">
             {layout === 'map' ? (
               <Suspense fallback={<p role="status">Loading venue map…</p>}>
                 <VenueMap
@@ -219,8 +240,13 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
                   <VenuePhoto key={selected.id} place={selected} />
                   <VenueCredits place={selected} />
                   <h2>{selected.displayName.text}</h2>
-                  <p className="venue-detail-address">{selected.formattedAddress}</p>
                   <VenueRating place={selected} />
+                  {!!selected.formattedAddress && (
+                    <p className="venue-detail-address">
+                      <MapPin size={17} aria-hidden="true" />
+                      {selected.formattedAddress}
+                    </p>
+                  )}
                   <div className="venue-detail-links">
                     <a
                       className="secondary"
@@ -232,6 +258,7 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
                       rel="noopener noreferrer"
                     >
                       View on Google Maps
+                      <ExternalLink size={15} aria-hidden="true" />
                     </a>
                     {safeExternalUrl(selected.websiteUri) && (
                       <a
@@ -241,6 +268,7 @@ export function VenueResults({ activity, search, onPost, intents = [], onOpenPla
                         rel="noopener noreferrer"
                       >
                         Website
+                        <ExternalLink size={15} aria-hidden="true" />
                       </a>
                     )}
                   </div>

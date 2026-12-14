@@ -1,6 +1,6 @@
 import { useVenuePhoto } from '../hooks/useVenuePhoto'
 import { useState } from 'react'
-import { Building2, CheckCircle2, Coffee, Search } from 'lucide-react'
+import { Building2, CalendarDays, CheckCircle2, ChevronRight, Search, Star } from 'lucide-react'
 import {
   JAIPUR_AREAS,
   safeExternalUrl,
@@ -10,6 +10,7 @@ import {
 } from '../lib/venues'
 import { humanDay, type Intent } from '../types'
 import { formatTimeRange } from '../lib/time'
+import './venues-refresh.css'
 
 export function VenueSearchForm({
   query,
@@ -121,13 +122,17 @@ export function VenueRating({ place }: { place: DiscoverableVenue }) {
   return (
     <span className="venue-rating">
       {typeof place.rating === 'number' && (
-        <>
+        <span className="venue-score">
+          <Star size={14} fill="currentColor" aria-hidden="true" />
           {place.rating.toFixed(1)}
-          <span className="sr-only"> out of 5</span> ·{' '}
-        </>
+          <span className="sr-only"> out of 5</span>
+        </span>
       )}
       {typeof place.userRatingCount === 'number' && (
-        <>{place.userRatingCount.toLocaleString('en-IN')} reviews · </>
+        <span>
+          {place.userRatingCount.toLocaleString('en-IN')}{' '}
+          {place.userRatingCount === 1 ? 'review' : 'reviews'}
+        </span>
       )}
       <span translate="no">Google Maps</span>
     </span>
@@ -170,12 +175,14 @@ export function VenueRow({
                 Selected
               </span>
             )
-          ) : (
+          ) : plans ? (
             <span className="venue-plan-count">
-              {plans ? `${plans} upcoming ${plans === 1 ? 'plan' : 'plans'}` : 'No upcoming plans'}
+              <CalendarDays size={15} aria-hidden="true" />
+              {plans} upcoming {plans === 1 ? 'plan' : 'plans'}
             </span>
-          )}
+          ) : null}
         </span>
+        {!picker && <ChevronRight className="venue-row-arrow" size={18} aria-hidden="true" />}
       </button>
       <VenueCredits place={place} />
     </article>
@@ -203,7 +210,7 @@ export function VenuePlans({
           className="venue-plan"
           aria-label={`View plan: ${plan.title}`}
         >
-          <Coffee size={20} />
+          <CalendarDays size={20} aria-hidden="true" />
           <span>
             <strong>{plan.title}</strong>
             <small>

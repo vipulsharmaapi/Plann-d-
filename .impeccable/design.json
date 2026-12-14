@@ -255,6 +255,14 @@
           "oklch(84% 0.0104 52.68)",
           "oklch(95% 0.0035 52.68)"
         ]
+      },
+      "wine": {
+        "role": "primary",
+        "displayName": "Wine"
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper"
       }
     },
     "typographyMeta": {
@@ -312,7 +320,7 @@
       },
       "explore-display": {
         "displayName": "Explore display",
-        "purpose": "The v.02 plan-home headline; 30px on phone."
+        "purpose": "Jaipur search heading, scaling from 29px to 38px on phones."
       },
       "card-title": {
         "displayName": "Card title",
@@ -328,7 +336,7 @@
       },
       "detail-title-mobile": {
         "displayName": "Phone detail title",
-        "purpose": "Public phone plan-detail heading."
+        "purpose": "Public plan title on phones, reducing to 26px on short screens."
       }
     },
     "shadows": [
@@ -366,6 +374,11 @@
         "name": "toast",
         "value": "0 4px 18px #34212f30",
         "purpose": "Temporary feedback."
+      },
+      {
+        "name": "plan-search",
+        "value": "0 5px 18px #79312915",
+        "purpose": "Separate the search field from the Jaipur illustration."
       }
     ],
     "motion": [
@@ -424,11 +437,11 @@
       },
       {
         "name": "narrow-venue-row-max",
-        "value": "359px"
+        "value": "374px"
       },
       {
-        "name": "narrow-plan-filter-wrap-max",
-        "value": "359px"
+        "name": "plan-detail-single-column-max",
+        "value": "850px"
       }
     ]
   },
@@ -439,7 +452,7 @@
       "refersTo": "button-primary",
       "description": "Database-backed join or form action; a pending request is shown separately.",
       "html": "<button class=\"ds-primary\">Request to join</button>",
-      "css": ".ds-primary{font-family:'Instrument Sans Variable',sans-serif;background:var(--berry,#822c51);color:var(--color-white,#fff);border:0;border-radius:9px;min-height:48px;padding:12px 20px;font-size:16px;font-weight:600;cursor:pointer}.ds-primary:hover:not(:disabled){background:var(--color-brand-800,#6b2041)}.ds-primary:disabled{opacity:.45;cursor:default}.ds-primary:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}@media(prefers-reduced-motion:no-preference){.ds-primary,.ds-secondary,.ds-post,.ds-date button,.ds-row{transition:background-color .15s,color .15s}.ds-pin{transition:transform .18s}}"
+      "css": ".ds-primary{font-family:'Instrument Sans Variable',sans-serif;background:var(--berry,#a0324c);color:var(--color-white,#fff);border:0;border-radius:9px;min-height:48px;padding:12px 20px;font-size:16px;font-weight:600;cursor:pointer}.ds-primary:hover:not(:disabled){background:var(--berry-hover,#82243c)}.ds-primary:disabled{opacity:.45;cursor:default}.ds-primary:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}@media(prefers-reduced-motion:no-preference){.ds-primary,.ds-secondary,.ds-post,.ds-date button,.ds-row{transition:background-color .15s,color .15s}.ds-pin{transition:transform .18s}}"
     },
     {
       "name": "Secondary action",
@@ -447,54 +460,54 @@
       "refersTo": "button-secondary",
       "description": "Share, retry or a supporting action.",
       "html": "<button class=\"ds-secondary\">Share</button>",
-      "css": ".ds-secondary{font-family:'Instrument Sans Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cebcc5;border-radius:9px;padding:12px 20px;min-height:44px;background:var(--color-white,#fff);color:var(--berry,#822c51);font-size:16px;font-weight:600;cursor:pointer}.ds-secondary:hover{background:var(--surface,#fbf8fa)}.ds-secondary:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}@media(prefers-reduced-motion:no-preference){.ds-primary,.ds-secondary,.ds-post,.ds-date button,.ds-row{transition:background-color .15s,color .15s}.ds-pin{transition:transform .18s}}"
+      "css": ".ds-secondary{font-family:'Instrument Sans Variable',sans-serif;display:inline-flex;align-items:center;justify-content:center;border:1px solid #cebcc5;border-radius:9px;padding:12px 20px;min-height:44px;background:var(--color-white,#fff);color:var(--berry,#a0324c);font-size:16px;font-weight:600;cursor:pointer}.ds-secondary:hover{background:var(--surface,#fbf5f1)}.ds-secondary:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}@media(prefers-reduced-motion:no-preference){.ds-primary,.ds-secondary,.ds-post,.ds-date button,.ds-row{transition:background-color .15s,color .15s}.ds-pin{transition:transform .18s}}"
     },
     {
       "name": "Search",
       "kind": "input",
       "refersTo": "search-field",
-      "description": "Search within the quieter expanded plan filters; phone input text remains 16px.",
-      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" aria-label=\"Search plans\" placeholder=\"Search plans or places\"/></label>",
-      "css": ".ds-search{font-family:'Instrument Sans Variable',sans-serif;display:flex;align-items:center;gap:12px;padding:0 16px;height:50px;border:1px solid #d6cbd1;border-radius:10px;background:var(--color-white,#fff);color:var(--ink,#34212f);max-width:350px}.ds-search input{font-family:'Instrument Sans Variable',sans-serif;width:100%;min-width:0;height:44px;border:0;outline:0;background:none;color:inherit;font-size:15px}.ds-search:focus-within{outline:2px solid var(--color-brand-400,#b86085);outline-offset:2px}.ds-search input::placeholder{color:#796a73}@media(max-width:700px){.ds-search{height:46px}.ds-search input{font-size:16px}}"
+      "description": "Plan search in the Jaipur header. Submit to focus the results.",
+      "html": "<form role=\"search\" class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input type=\"search\" aria-label=\"Search plans\" placeholder=\"Search plans, activities or areas\"/><button type=\"submit\">Explore plans</button></form>",
+      "css": ".ds-search{font-family:'Instrument Sans Variable',sans-serif;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 19px;box-shadow:0 5px 18px #79312915;border-radius:16px;background:var(--color-white,#fff);color:var(--ink,#381f29);max-width:565px}.ds-search input{font-family:'Instrument Sans Variable',sans-serif;width:100%;min-width:0;height:44px;border:0;outline:0;background:none;color:inherit;font-size:16px}.ds-search:focus-within{outline:2px solid var(--berry,#a0324c);outline-offset:3px}.ds-search input::placeholder{color:#796a73}.ds-search button{min-height:48px;white-space:nowrap;border:0;border-radius:11px;background:var(--berry,#a0324c);color:white;padding:10px 19px}"
     },
     {
       "name": "Simple plan filters",
       "kind": "input",
       "refersTo": "plan-filter",
-      "description": "Activity, date and Map remain visible; existing additional filters stay in the secondary disclosure. At 320px the selects share a row and Map spans the next row.",
-      "html": "<div class=\"ds-filters\"><label><select aria-label=\"Activity\"><option>Any activity</option><option>Coffee</option></select></label><label><select aria-label=\"When\"><option>Upcoming</option><option>Today</option><option>Tomorrow</option></select></label><button aria-pressed=\"false\">Map</button></div>",
-      "css": ".ds-filters{display:flex;gap:8px;min-width:0}.ds-filters label{min-width:0}.ds-filters select{font-family:'Instrument Sans Variable',sans-serif;width:174px;height:44px;padding:0 30px 0 12px;border:1px solid var(--line,#e9e1e5);border-radius:9px;color:var(--ink,#34212f);background:white;font-size:15px}.ds-filters label:nth-child(2) select{width:154px}.ds-filters button{font-family:'Instrument Sans Variable',sans-serif;min-height:44px;min-width:76px;padding:8px 12px;background:white;color:var(--berry,#822c51);border:1px solid #cebcc5;border-radius:9px;font-size:15px;cursor:pointer}.ds-filters button:hover{background:var(--surface,#fbf8fa)}.ds-filters select:focus-visible,.ds-filters button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}@media(max-width:700px){.ds-filters{width:100%}.ds-filters label:first-child{flex:1}.ds-filters select{width:100%;font-size:16px;padding-left:10px;padding-right:18px}.ds-filters label:nth-child(2) select{width:116px}.ds-filters button{min-width:58px;padding:8px;font-size:14px}}@media(max-width:359px){.ds-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ds-filters label:nth-child(2) select{width:100%}.ds-filters button{grid-column:1/-1}}"
+      "description": "Activity and Date filter upcoming plans. The map is available for matching results.",
+      "html": "<div class=\"ds-filters\"><label><select aria-label=\"Activity\"><option>Activity</option><option>Coffee</option></select></label><label><select aria-label=\"When\"><option>Date</option><option>Today</option><option>Tomorrow</option></select></label><button aria-pressed=\"false\">Map</button></div>",
+      "css": ".ds-filters{display:flex;gap:8px;min-width:0}.ds-filters label{min-width:0}.ds-filters select{font-family:'Instrument Sans Variable',sans-serif;width:150px;height:44px;padding:0 30px 0 12px;border:1px solid var(--line,#eaded9);border-radius:12px;color:var(--ink,#381f29);background:white;font-size:14px}.ds-filters label:nth-child(2) select{width:150px}.ds-filters button{font-family:'Instrument Sans Variable',sans-serif;min-height:44px;min-width:76px;padding:8px 12px;background:white;color:var(--berry,#a0324c);border:1px solid #cebcc5;border-radius:12px;font-size:14px;cursor:pointer}.ds-filters button:hover{background:var(--surface,#fbf5f1)}.ds-filters select:focus-visible,.ds-filters button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}@media(max-width:700px){.ds-filters label{flex:1}.ds-filters select,.ds-filters label:nth-child(2) select{width:100%;padding:0 9px}.ds-filters button{min-width:44px}}"
     },
     {
       "name": "Desktop navigation",
       "kind": "nav",
       "refersTo": "navigation-active",
-      "description": "Blush navigation, text and outline icons; active navigation carries the bottom rule.",
+      "description": "The active page uses a berry underline. The web header also links to the Android download.",
       "html": "<nav class=\"ds-nav\" aria-label=\"Main\"><button aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>Explore</button><button><svg width=\"17\" height=\"17\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01\"/></svg>My plans</button></nav>",
-      "css": ".ds-nav{display:flex;gap:32px;height:80px;background:#fff1e8;border-bottom:1px solid #f4e3d9}.ds-nav button{font-family:'Instrument Sans Variable',sans-serif;display:flex;gap:9px;align-items:center;font-size:16px;position:relative;padding:0 3px;border:0;background:transparent;color:var(--ink,#34212f);cursor:pointer}.ds-nav button[aria-current=\"page\"]{color:var(--berry,#822c51);font-weight:650}.ds-nav button[aria-current=\"page\"]:after{content:\"\";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--berry,#822c51)}.ds-nav button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}"
+      "css": ".ds-nav{display:flex;gap:32px;height:76px;background:var(--paper,#fffcf8);border-bottom:1px solid #f1e1d8}.ds-nav button{font-family:'Instrument Sans Variable',sans-serif;display:flex;gap:9px;align-items:center;font-size:15px;position:relative;padding:0 3px;border:0;background:transparent;color:var(--ink,#381f29);cursor:pointer}.ds-nav button[aria-current=\"page\"]{color:var(--berry,#a0324c);font-weight:650}.ds-nav button[aria-current=\"page\"]:after{content:\"\";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--berry,#a0324c)}.ds-nav button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}"
     },
     {
       "name": "Plan card",
       "kind": "card",
       "refersTo": "plan-card",
-      "description": "Flat v.02 card with explicit View plan action. This labelled static template demonstrates the missing-photo state; real cards use provider photos, actual plan facts and shared profile data.",
-      "html": "<article class=\"ds-card\" aria-label=\"Plan card layout example\"><div class=\"ds-card-summary\"><figure class=\"ds-card-photo\"><div class=\"ds-photo-empty\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg><span>Venue photo unavailable</span></div></figure><div class=\"ds-card-facts\"><h3>Plan title</h3><p class=\"ds-card-time\">Day, start and end time</p><p class=\"ds-card-venue\">Meeting place, Jaipur</p><p class=\"ds-card-spots\">Availability from the plan</p></div></div><div class=\"ds-card-footer\"><span class=\"ds-card-host\">Host name is hosting</span><button>View plan</button></div></article>",
-      "css": ".ds-card{font-family:'Instrument Sans Variable',sans-serif;max-width:430px;min-width:0;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line,#e9e1e5);padding-bottom:12px;color:var(--ink,#34212f)}.ds-card-summary{display:flex;flex-direction:column;gap:12px;flex:1}.ds-card-photo{height:180px;border-radius:10px;overflow:hidden;background:var(--surface,#fbf8fa);margin:0}.ds-photo-empty{display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted,#75646f);font-size:12px;text-align:center}.ds-card-facts{display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.ds-card-facts h3{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:23px;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0}.ds-card p{margin:0}.ds-card-time{font-size:15px}.ds-card-venue{font-size:14px;color:var(--muted,#75646f)}.ds-card-spots{font-size:13px;font-weight:600;color:var(--berry,#822c51)}.ds-card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}.ds-card-host{min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.ds-card-footer button{font-family:'Instrument Sans Variable',sans-serif;flex-shrink:0;width:132px;min-height:44px;font-size:15px;font-weight:500;padding:10px;border:1px solid #cebcc5;border-radius:9px;background:white;color:var(--berry,#822c51);cursor:pointer}.ds-card-footer button:hover{background:var(--surface,#fbf8fa)}.ds-card-footer button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}@media(max-width:700px){.ds-card-summary{flex-direction:row;align-items:start;gap:14px}.ds-card-photo{width:88px;height:116px;flex-shrink:0}.ds-photo-empty{font-size:10px}.ds-card-facts h3{font-size:19px}.ds-card-time{font-size:14px}.ds-card-venue{font-size:13px}.ds-card-host{font-size:12px}}@media(max-width:359px){.ds-card-footer button{width:112px}}"
+      "description": "The time comes first. A single View plan action covers the card while keeping provider links accessible. This example shows the missing-photo state.",
+      "html": "<article class=\"ds-card\" aria-label=\"Plan card layout example\"><div class=\"ds-card-summary\"><figure class=\"ds-card-photo\"><div class=\"ds-photo-empty\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg><span>Venue photo unavailable</span></div></figure><div class=\"ds-card-facts\"><p class=\"ds-card-time\">Day and time range in IST</p><h3>Plan title</h3><p class=\"ds-card-venue\">Meeting place, Jaipur</p><p class=\"ds-card-spots\">Availability from the plan</p></div></div><div class=\"ds-card-footer\"><span class=\"ds-card-host\">Host name is hosting</span><button>View plan</button></div></article>",
+      "css": ".ds-card{font-family:'Instrument Sans Variable',sans-serif;max-width:430px;min-width:0;display:flex;flex-direction:column;background:white;border-radius:16px;border:1px solid var(--line,#eaded9);color:var(--ink,#381f29)}.ds-card-summary{display:flex;flex-direction:column;gap:12px;flex:1}.ds-card-photo{aspect-ratio:2.08;border-radius:15px 15px 0 0;overflow:hidden;background:var(--surface,#fbf5f1);margin:0}.ds-photo-empty{display:flex;height:100%;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted,#705c60);font-size:12px;text-align:center}.ds-card-facts{padding:0 20px;display:flex;flex-direction:column;gap:6px;min-width:0;overflow-wrap:anywhere}.ds-card-facts h3{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:23px;font-weight:700;line-height:1.15;letter-spacing:-.02em;margin:0}.ds-card p{margin:0}.ds-card-time{font-size:15px}.ds-card-venue{font-size:14px;color:var(--muted,#705c60)}.ds-card-spots{font-size:13px;font-weight:600;color:var(--berry,#a0324c)}.ds-card-footer{margin:0 20px;border-top:1px solid var(--line,#eaded9);display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}.ds-card-host{min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.ds-card-footer button{font-family:'Instrument Sans Variable',sans-serif;flex-shrink:0;min-height:44px;font-size:15px;font-weight:500;padding:10px;border:0;border-radius:9px;background:white;color:var(--berry,#a0324c);cursor:pointer}.ds-card-footer button:hover{background:var(--surface,#fbf5f1)}.ds-card-footer button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}@media(max-width:700px){.ds-card-facts{padding:0}.ds-card-summary{padding:16px;flex-direction:row;align-items:start;gap:14px}.ds-card-photo{width:28%;aspect-ratio:auto;align-self:stretch;border-radius:11px;flex-shrink:0}.ds-photo-empty{font-size:10px}.ds-card-facts h3{font-size:19px}.ds-card-time{font-size:14px}.ds-card-venue{font-size:13px}.ds-card-host{font-size:12px}}"
     },
     {
       "name": "Modal sheet",
       "kind": "custom",
       "description": "Native shared Sheet with focus, Escape and scroll locking. Posting uses a 660px desktop surface; its tentative venue picker replaces the contents in the same Sheet and expands to 790px. Both fill the phone viewport. This isolated preview shows the retained join-review surface.",
       "html": "<section class=\"ds-sheet\" role=\"dialog\" aria-label=\"Join review preview\"><button class=\"ds-sheet-close\" aria-label=\"Close preview\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"m18 6-12 12M6 6l12 12\"/></svg></button><h2>Request to join</h2><p>The host approves your request. Chat opens once you’re accepted.</p></section>",
-      "css": ".ds-sheet{font-family:\"Instrument Sans Variable\",sans-serif;position:relative;border:0;border-radius:18px;color:var(--ink,#34212f);background:var(--color-white,#fff);box-shadow:0 24px 90px #34212f40;padding:54px 28px 28px;max-width:480px}.ds-sheet h2{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:28px;line-height:1.18;letter-spacing:-.025em;font-weight:700;margin:0 0 16px}.ds-sheet p{font-size:16px;line-height:1.5;margin:0}.ds-sheet-close{position:absolute;top:8px;right:8px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface,#fbf8fa);color:var(--ink,#34212f);cursor:pointer}.ds-sheet-close:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}dialog.ds-sheet::backdrop{background:#2f1a2bb3;backdrop-filter:none}"
+      "css": ".ds-sheet{font-family:\"Instrument Sans Variable\",sans-serif;position:relative;border:0;border-radius:18px;color:var(--ink,#381f29);background:var(--color-white,#fff);box-shadow:0 24px 90px #34212f40;padding:54px 28px 28px;max-width:480px}.ds-sheet h2{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:28px;line-height:1.18;letter-spacing:-.025em;font-weight:700;margin:0 0 16px}.ds-sheet p{font-size:16px;line-height:1.5;margin:0}.ds-sheet-close{position:absolute;top:8px;right:8px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--surface,#fbf5f1);color:var(--ink,#381f29);cursor:pointer}.ds-sheet-close:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}dialog.ds-sheet::backdrop{background:#2f1a2bb3;backdrop-filter:none}"
     },
     {
-      "name": "First-visit actions",
-      "kind": "nav",
-      "refersTo": "discovery-primary",
-      "description": "Explore plans scrolls and focuses upcoming results; Post a plan opens the retained protected draft flow. Explore venues is a separate quiet link by the results heading.",
-      "html": "<div class=\"ds-first-actions\" role=\"group\" aria-label=\"Get started\"><button class=\"ds-explore\">Explore plans</button><button class=\"ds-post-plan\">Post a plan</button></div>",
-      "css": ".ds-first-actions{display:flex;gap:12px}.ds-first-actions button{font-family:'Instrument Sans Variable',sans-serif;min-width:180px;min-height:44px;padding:12px 20px;font-size:16px;font-weight:500;border:1px solid #cebcc5;border-radius:8px;cursor:pointer}.ds-explore{background:var(--berry,#822c51);color:white}.ds-post-plan{background:transparent;color:var(--berry,#822c51)}.ds-explore:hover{background:#6b2041}.ds-post-plan:hover{background:var(--surface,#fbf8fa)}.ds-first-actions button:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px}@media(max-width:700px){.ds-first-actions button{min-width:0;flex:1;padding:10px 12px;font-size:15px}}"
+      "name": "Empty plan feed",
+      "kind": "custom",
+      "refersTo": "button-secondary",
+      "description": "Show this invitation only when a successful, unfiltered query returns no upcoming plans.",
+      "html": "<div class=\"ds-first\"><h2>No upcoming plans yet</h2><p>Pick a place and invite people to join.</p><button>Post a plan</button></div>",
+      "css": ".ds-first{background:#f9eee8;color:var(--wine,#542133);padding:23px 26px;border-radius:16px;font-family:\"Instrument Sans Variable\",sans-serif}.ds-first h2{font:680 21px \"Bricolage Grotesque Variable\",sans-serif;margin:0}.ds-first p{margin:3px 0 12px}.ds-first button{border:1px solid #d5afa9;border-radius:12px;padding:10px 18px;color:var(--berry,#a0324c);background:white;min-height:44px}"
     },
     {
       "name": "Selected venue row",
@@ -502,7 +515,7 @@
       "refersTo": "venue-row-selected",
       "description": "Provider place selection; this preview demonstrates the missing-photo state without inventing a place, rating or upcoming plan.",
       "html": "<div class=\"ds-venue-wrap\"><button class=\"ds-venue\" aria-pressed=\"true\"><span class=\"ds-venue-photo\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18M6 12H4a2 2 0 0 0-2 2v8h20V8a2 2 0 0 0-2-2h-2M10 6h4M10 10h4M10 14h4M10 18h4\"/></svg></span><span class=\"ds-venue-copy\"><strong>Venue name</strong><span>Provider address, Jaipur</span></span></button></div>",
-      "css": ".ds-venue-wrap{padding:16px;border-radius:12px;background:var(--rose,#f4e7eb);max-width:560px}.ds-venue{font-family:\"Instrument Sans Variable\",sans-serif;display:flex;width:100%;align-items:flex-start;gap:18px;text-align:left;padding:0;border:0;background:none;color:var(--ink,#34212f);cursor:pointer}.ds-venue-photo{display:flex;align-items:center;justify-content:center;width:110px;height:110px;flex:none;border-radius:8px;background:var(--surface,#fbf8fa);color:var(--muted,#75646f)}.ds-venue-copy{display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:1px}.ds-venue-copy strong{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}.ds-venue-copy>span{font-size:14px;line-height:1.4;color:var(--muted,#75646f);overflow-wrap:anywhere}.ds-venue:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}.ds-venue-wrap:hover{background:var(--rose,#f4e7eb)}@media(max-width:700px){.ds-venue-wrap{padding:12px}.ds-venue{gap:14px}.ds-venue-photo{width:76px;height:100px}.ds-venue-copy>span{font-size:13px}}"
+      "css": ".ds-venue-wrap{padding:16px;border-radius:12px;background:var(--rose,#f9e7e5);max-width:560px}.ds-venue{font-family:\"Instrument Sans Variable\",sans-serif;display:flex;width:100%;align-items:flex-start;gap:18px;text-align:left;padding:0;border:0;background:none;color:var(--ink,#381f29);cursor:pointer}.ds-venue-photo{display:flex;align-items:center;justify-content:center;width:clamp(90px,8.25vw,118px);aspect-ratio:1;flex:none;border-radius:8px;background:var(--surface,#fbf5f1);color:var(--muted,#705c60)}.ds-venue-copy{display:flex;flex-direction:column;gap:6px;min-width:0;padding-top:1px}.ds-venue-copy strong{font-family:\"Bricolage Grotesque Variable\",sans-serif;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere}.ds-venue-copy>span{font-size:14px;line-height:1.4;color:var(--muted,#705c60);overflow-wrap:anywhere}.ds-venue:focus-visible{outline:3px solid var(--color-brand-400,#b86085);outline-offset:3px;}.ds-venue-wrap:hover{background:var(--rose,#f9e7e5)}@media(max-width:700px){.ds-venue-wrap{padding:12px}.ds-venue{gap:14px}.ds-venue-photo{width:clamp(72px,23vw,116px)}.ds-venue-copy>span{font-size:13px}}"
     },
     {
       "name": "Shared avatar fallback",
@@ -510,18 +523,18 @@
       "refersTo": "avatar",
       "description": "Current-name initials example. The application uses a persisted photo first, then a saved fallback choice, initials or the generic user icon. This static preview does not load personal data.",
       "html": "<span class=\"ds-avatar\" role=\"img\" aria-label=\"Example initials fallback\">AB</span>",
-      "css": ".ds-avatar{font-family:\"Instrument Sans Variable\",sans-serif;width:42px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--rose,#f4e7eb);color:var(--berry,#822c51);font-size:14px;font-weight:600}.ds-avatar img{width:100%;height:100%;object-fit:cover}"
+      "css": ".ds-avatar{font-family:\"Instrument Sans Variable\",sans-serif;width:42px;height:42px;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:var(--rose,#f9e7e5);color:var(--berry,#a0324c);font-size:14px;font-weight:600}.ds-avatar img{width:100%;height:100%;object-fit:cover}"
     }
   ],
   "narrative": {
     "northStar": "A Jaipur Courtyard",
-    "overview": "Plann’d feels like an invitation to spend an easy evening nearby. White space, aubergine text and rose selection surfaces create a warm, composed interface. The compact Jaipur panorama and warm blush header bring local character; clear plan and venue facts remain the focus.\n\nThis is the established world, extended by the approved v.02 handoff against the existing production services. The north-star phrase is descriptive shorthand inherited from the design, not a new brand claim. Preserve the fonts, compact illustrated header and clear visual hierarchy while presenting real accounts, plans, venues and request states. Product behavior and truth boundaries live in `PRODUCT.md`.",
+    "overview": "Plann’d puts Jaipur plans with open spots first. A broad illustration of Hawa Mahal and the hillside, a subtle Sanganeri print and a warm paper background frame the search. Real venue photos, named hosts and clear times help people choose a plan.\n\nThe website builds on the approved v.02 handoff. Keep the two typefaces, Jaipur artwork and established account, hosting and request flows. Product behavior and data boundaries live in `PRODUCT.md`.",
     "keyCharacteristics": [
-      "Warm blush navigation, rose selection and aubergine text on a white workspace.",
+      "Warm paper navigation, wine headings, rose selection and berry actions.",
       "Expressive Bricolage headings paired with clear Instrument Sans UI text.",
       "The approved Jaipur panorama, attributed venue photography and restrained Lucide outline icons.",
       "Flat photographic cards and rows, tonal selection and elevation for floating controls.",
-      "Clear first-visit actions, responsive plan cards and a dedicated public plan-detail column."
+      "Search above the feed, quiet venue shortcuts and one clear action on each plan detail page."
     ],
     "rules": [
       {
@@ -543,7 +556,7 @@
     "dos": [
       "**Do** preserve the rose/aubergine palette and the Bricolage/Instrument Sans pairing.",
       "**Do** keep host, time, Jaipur meeting place and availability easy to scan together.",
-      "**Do** use the approved compact Jaipur panorama, attributed venue photos for v.02 cards/details and truthful missing-photo states; retained activity artwork remains illustrative.",
+      "**Do** keep local artwork illustrative, use attributed provider photos for specific venues and label missing photos.",
       "**Do** give phone layouts their own composition and clearance for fixed controls.",
       "**Do** distinguish selection, hover, focus, saving, pending requests and accepted membership.",
       "**Do** preserve Google attribution beside the maps, venue results and photos it describes.",

@@ -18,7 +18,7 @@ export default function AccountGate({
       <p>
         {inbox
           ? 'Sign in to see join requests, plan updates and messages.'
-          : 'Sign in to see the plans you join, host and save, all together.'}
+          : 'Sign in to see plans you’ve joined, hosted or saved.'}
       </p>
       <button className="primary" onClick={onSignIn}>
         Sign in
@@ -26,7 +26,6 @@ export default function AccountGate({
       <button className="text-button" onClick={onExplore}>
         Keep exploring
       </button>
-      <small>You can browse Jaipur plans and venues without an account.</small>
     </div>
   )
 }

@@ -1,0 +1,312 @@
+.app-shell .plan-detail-page {
+  width: min(100%, 1160px);
+  padding: 20px clamp(20px, 4vw, 44px) 48px;
+  --detail-line: #eaded9;
+}
+.plan-detail-page .detail-top,
+.plan-detail-page .detail-tools,
+.plan-detail-page .detail-tools button,
+.plan-detail-page .detail-host button,
+.plan-detail-page .member-status,
+.plan-detail-page .member-profile,
+.plan-detail-page .request-sent-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plan-detail-page .detail-top {
+  height: auto;
+  margin-bottom: 20px;
+}
+.plan-detail-page .detail-tools {
+  margin-left: auto;
+}
+.plan-detail-page .detail-tools button {
+  justify-content: center;
+  min-width: 44px;
+  padding-inline: 12px;
+  font-weight: 600;
+  border-radius: 12px;
+}
+.plan-detail-page .detail-tools button:is(:hover, [aria-pressed='true']) {
+  background: var(--rose);
+  color: var(--berry);
+}
+.plan-detail-page .detail-feedback {
+  text-align: right;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  margin-bottom: 14px;
+}
+.plan-detail-page .detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: start;
+  gap: clamp(30px, 5vw, 68px);
+}
+.plan-detail-page .detail-photo {
+  position: sticky;
+  top: 100px;
+}
+.plan-detail-page .detail-photo .plan-photo {
+  height: auto;
+  width: 100%;
+  aspect-ratio: 6 / 5;
+  border-radius: 16px;
+}
+.plan-detail-page .detail-photo figcaption {
+  font-size: 11px;
+  padding: 6px 10px;
+}
+.plan-detail-page .detail-photo .plan-photo-empty {
+  background: #fbece3 url('/images/jaipur-panorama.webp') 72% bottom / auto 65% no-repeat;
+  justify-content: start;
+  padding-top: min(12%, 4.5rem);
+  color: var(--berry);
+  font-size: 14px;
+}
+.plan-detail-page .detail-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plan-detail-page .detail-content h1 {
+  font-size: clamp(30px, 3.2vw, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  margin: 0 0 12px;
+}
+/* The route focuses this non-interactive heading to announce a newly opened plan. */
+.plan-detail-page .detail-content h1[tabindex='-1']:focus {
+  outline: none;
+}
+.plan-detail-page .detail-host {
+  margin: 0 0 14px;
+}
+.plan-detail-page .detail-host button {
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  min-height: 44px;
+  min-width: 0;
+}
+.plan-detail-page .detail-host > .detail-availability,
+.plan-detail-page .plan-eligibility {
+  color: var(--berry);
+  font-size: 14px;
+  font-weight: 650;
+}
+.plan-detail-page .detail-availability {
+  flex-shrink: 0;
+}
+.plan-detail-page .detail-facts {
+  border-block: 1px solid var(--detail-line);
+  gap: 14px;
+  padding-block: 18px;
+  margin: 0;
+}
+.plan-detail-page .detail-facts > :is(a, div) {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  line-height: 1.4;
+  color: var(--muted);
+  font-size: 15px;
+}
+.plan-detail-page .detail-facts strong {
+  display: block;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+}
+.plan-detail-page .detail-facts svg {
+  color: var(--berry);
+}
+.plan-detail-page .detail-facts strong svg {
+  display: inline;
+  margin-top: -2px;
+}
+.plan-detail-page .detail-facts a:hover strong,
+.plan-detail-page .detail-host button:enabled:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.plan-detail-page .detail-host .person-avatar {
+  flex-shrink: 0;
+}
+.plan-detail-page .description,
+.plan-detail-page .plan-eligibility {
+  margin: 14px 0 0;
+  line-height: 1.55;
+}
+.plan-detail-page .plan-join-section,
+.plan-detail-page .plan-sections {
+  gap: 0;
+  border: 0;
+  margin: 0;
+}
+.plan-detail-page .member-status {
+  margin-top: 14px;
+  color: #226545;
+  font-weight: 600;
+}
+.plan-detail-page .plan-action-row {
+  margin: 20px 0;
+  gap: 10px;
+}
+.plan-detail-page .join-action .primary {
+  min-height: 50px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.plan-detail-page .join-approval {
+  text-align: center;
+}
+.plan-detail-page .plan-disclosure,
+.plan-detail-page .plan-safety-action {
+  border-color: var(--detail-line);
+}
+.plan-detail-page .plan-disclosure > summary {
+  min-height: 54px;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+.plan-detail-page .plan-disclosure > summary:hover {
+  color: var(--berry);
+}
+.plan-detail-page .member-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding-block: 10px;
+}
+.plan-detail-page .member-row + .member-row {
+  border-top: 1px solid var(--detail-line);
+}
+.plan-detail-page .member-profile {
+  min-height: 44px;
+  text-align: left;
+  font-weight: 600;
+  flex: 1 0 110px;
+}
+.plan-detail-page .request-sent-state {
+  gap: 10px;
+}
+.plan-detail-page .request-sent-state .request-sent-label {
+  font-weight: 650;
+  justify-content: center;
+}
+.plan-detail-page .request-sent-state .text-button {
+  align-self: center;
+  font-size: 14px;
+}
+.plan-detail-page .plan-safety-action {
+  font-size: 14px;
+  min-height: 50px;
+  padding: 0;
+}
+.join-request-sheet .join-review h2 {
+  margin: 0;
+}
+.join-request-sheet .join-summary {
+  overflow-wrap: anywhere;
+  background: #fcf3ed;
+  margin: 16px 0;
+}
+.join-request-sheet .join-review .field {
+  display: block;
+  margin-top: 18px;
+}
+.join-request-sheet .join-review textarea {
+  margin-top: 6px;
+  font-size: 16px;
+  width: 100%;
+  resize: vertical;
+}
+@media (max-width: 850px) {
+  .app-shell .plan-detail-page {
+    max-width: 660px;
+    padding-block: 8px 28px;
+  }
+  .plan-detail-page .detail-top {
+    margin-bottom: 10px;
+  }
+  .plan-detail-page .detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .plan-detail-page .detail-photo {
+    position: relative;
+    top: auto;
+  }
+  .plan-detail-page .detail-photo .plan-photo {
+    aspect-ratio: 2 / 1;
+  }
+  .plan-detail-page .detail-photo .plan-photo-empty {
+    padding-top: 5%;
+    gap: 4px;
+  }
+  .plan-detail-page .detail-content h1 {
+    margin-bottom: 8px;
+  }
+  .plan-detail-page .detail-host {
+    margin-bottom: 10px;
+  }
+  .plan-detail-page .detail-facts {
+    padding-block: 14px;
+    gap: 10px;
+  }
+}
+@media (max-width: 480px) {
+  .plan-detail-page .detail-tools button {
+    padding-inline: 0;
+  }
+  .plan-detail-page .detail-tools span {
+    display: none;
+  }
+  .plan-detail-page .detail-host button,
+  .plan-detail-page .detail-facts > :is(a, div) {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) and (max-height: 750px) {
+  .app-shell .plan-detail-page {
+    padding-block-start: 2px;
+  }
+  .plan-detail-page .detail-photo .plan-photo {
+    height: clamp(100px, 15vh, 116px);
+  }
+  .plan-detail-page .detail-photo .plan-photo-empty {
+    padding-top: 4px;
+    gap: 0;
+  }
+  .plan-detail-page .detail-top {
+    margin-bottom: 4px;
+  }
+  .plan-detail-page .detail-layout {
+    gap: 12px;
+  }
+  .plan-detail-page .detail-content h1 {
+    font-size: 26px;
+    margin-bottom: 4px;
+  }
+  .plan-detail-page .detail-host {
+    margin-bottom: 6px;
+  }
+  .plan-detail-page .detail-facts {
+    gap: 6px;
+    padding-block: 10px;
+  }
+  .plan-detail-page .description {
+    margin-top: 10px;
+    line-height: 1.45;
+  }
+  .plan-detail-page .plan-action-row {
+    margin-top: 12px;
+  }
+}

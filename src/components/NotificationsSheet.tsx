@@ -1,13 +1,14 @@
 import AccountGate from './AccountGate'
 import type { AppNotification } from '../hooks/useNotifications'
 import { formatTimestamp } from '../lib/time'
-const ICONS: Record<string, string> = {
-  join_request: '🙋',
-  request_accepted: '🎉',
-  chat_message: '💬',
-  plan_updated: '🗓️',
-  plan_cancelled: '✕',
-  reminder: '🔔',
+import { Bell, CalendarClock, CalendarX, CircleCheck, MessageCircle, UserPlus } from 'lucide-react'
+const ICONS: Record<string, typeof Bell> = {
+  join_request: UserPlus,
+  request_accepted: CircleCheck,
+  chat_message: MessageCircle,
+  plan_updated: CalendarClock,
+  plan_cancelled: CalendarX,
+  reminder: Bell,
 }
 export default function NotificationsSheet({
   items,
@@ -57,36 +58,35 @@ export default function NotificationsSheet({
         </div>
       ) : items.length === 0 ? (
         <div className="py-12 text-center">
-          <p className="text-3xl mb-4" aria-hidden="true">
-            🔔
-          </p>
+          <Bell className="mx-auto mb-4 text-brand-700" size={32} aria-hidden="true" />
           <h2 className="font-bold text-xl">You’re all caught up</h2>
           <p className="text-gray-600 mt-2">Updates appear here when you post or join a plan.</p>
         </div>
       ) : (
         <div className="rounded-2xl border border-gray-200 overflow-hidden">
-          {items.map((n) => (
-            <button
-              key={n.id}
-              onClick={() => onOpenNotification(n)}
-              className={`w-full text-left p-4 border-b last:border-0 border-gray-100 flex items-start gap-3 ${n.read_at ? 'bg-white' : 'bg-brand-50'}`}
-            >
-              <span className="text-xl" aria-hidden="true">
-                {ICONS[n.type] ?? '🔔'}
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-medium">{n.body}</span>
-                <span className="block text-xs text-gray-600 mt-1">
-                  {new Date(n.created_at).toLocaleDateString('en-IN', {
-                    dateStyle: 'medium',
-                    timeZone: 'Asia/Kolkata',
-                  })}{' '}
-                  · {formatTimestamp(n.created_at)} IST
+          {items.map((n) => {
+            const Icon = ICONS[n.type] ?? Bell
+            return (
+              <button
+                key={n.id}
+                onClick={() => onOpenNotification(n)}
+                className={`w-full text-left p-4 border-b last:border-0 border-gray-100 flex items-start gap-3 ${n.read_at ? 'bg-white' : 'bg-brand-50'}`}
+              >
+                <Icon size={21} className="text-brand-700" aria-hidden="true" />
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-medium">{n.body}</span>
+                  <span className="block text-xs text-gray-600 mt-1">
+                    {new Date(n.created_at).toLocaleDateString('en-IN', {
+                      dateStyle: 'medium',
+                      timeZone: 'Asia/Kolkata',
+                    })}{' '}
+                    · {formatTimestamp(n.created_at)} IST
+                  </span>
                 </span>
-              </span>
-              {!n.read_at && <span className="text-xs font-bold text-brand-700">New</span>}
-            </button>
-          ))}
+                {!n.read_at && <span className="text-xs font-bold text-brand-700">New</span>}
+              </button>
+            )
+          })}
         </div>
       )}
       {signedIn && items.length > 0 && (

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ArrowRight, Clock3, MapPin, Users } from 'lucide-react'
 import Avatar from './Avatar'
 import PlanPhoto from './PlanPhoto'
 import { humanDay, type Intent } from '../types'
@@ -26,21 +27,30 @@ export default function PlanCard({ intent, onOpen }: { intent: Intent; onOpen: (
     return () => observer.disconnect()
   }, [])
   const { place, loading } = usePlanVenue(intent, visible)
+  const showArea =
+    intent.venueArea && !intent.venueName.toLowerCase().includes(intent.venueArea.toLowerCase())
   const spots = Math.max(0, intent.spotsNeeded - intent.spotsFilled)
   return (
     <article className="plan-card" ref={ref} aria-labelledby={`plan-${intent.id}`}>
       <div className="plan-card-summary">
         <PlanPhoto place={place} name={intent.venueName} loading={loading} />
         <div className="plan-card-facts">
-          <h3 id={`plan-${intent.id}`}>{intent.title}</h3>
           <p className="plan-card-time">
-            {humanDay(intent.date)}, {formatTimeRange(intent.startsAt, intent.endsAt)}
+            <Clock3 size={16} aria-hidden="true" />
+            <span>
+              {humanDay(intent.date)} · {formatTimeRange(intent.startsAt, intent.endsAt)}
+            </span>
           </p>
+          <h3 id={`plan-${intent.id}`}>{intent.title}</h3>
           <p className="plan-card-venue">
-            {intent.venueName}
-            {intent.venueArea ? `, ${intent.venueArea}` : ''}
+            <MapPin size={16} aria-hidden="true" />
+            <span>
+              {intent.venueName}
+              {showArea ? `, ${intent.venueArea}` : ''}
+            </span>
           </p>
           <p className="plan-card-spots">
+            <Users size={16} aria-hidden="true" />
             {spots ? `${spots} spot${spots === 1 ? '' : 's'} open` : 'Full'}
             {intent.womenOnly ? ' · Women only' : ''}
           </p>
@@ -52,7 +62,7 @@ export default function PlanCard({ intent, onOpen }: { intent: Intent; onOpen: (
           <span>{intent.posterName} is hosting</span>
         </span>
         <button className="secondary" onClick={onOpen} aria-label={`View plan: ${intent.title}`}>
-          View plan
+          View plan <ArrowRight size={16} aria-hidden="true" />
         </button>
       </div>
     </article>

@@ -52,6 +52,37 @@ test('Explore makes plans primary and venue discovery stays public', async () =>
   expect(screen.getByRole('button', { name: 'Back to plans' })).toBeTruthy()
 })
 
+test('an empty feed offers activity shortcuts and can carry a search into Jaipur venues', async () => {
+  search.mockResolvedValue({ places: [cafe] })
+  const user = userEvent.setup()
+  render(
+    <Explore
+      intents={[]}
+      source="live"
+      onOpen={vi.fn()}
+      onPost={vi.fn()}
+      onRetry={vi.fn()}
+      userLoc={null}
+      onRequestLocation={vi.fn()}
+      activity={null}
+      onActivity={vi.fn()}
+      onVenuePost={vi.fn()}
+    />,
+  )
+  expect(screen.queryByRole('combobox', { name: 'Activity' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Badminton courts' }))
+  await screen.findByRole('group', { name: 'Find places by activity' })
+  expect(search.mock.calls[0][0]).toBe('badminton')
+  await user.click(screen.getByRole('button', { name: 'Back to plans' }))
+  await user.type(screen.getByRole('searchbox'), 'Roastery')
+  expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+  await user.click(screen.getByRole('button', { name: 'Find a venue' }))
+  await screen.findByRole('search', { name: 'Search Jaipur venues' })
+  expect(search.mock.calls.at(-1)?.[0]).toEqual({ query: 'Roastery', area: '' })
+  await user.click(screen.getByRole('button', { name: 'Back to plans' }))
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('Roastery')
+})
+
 test('editing waits for submission; pagination retains submitted query and the exact branch handoff', async () => {
   search
     .mockResolvedValueOnce({ places: [] })

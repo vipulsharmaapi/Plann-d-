@@ -1,9 +1,8 @@
 import Avatar from './Avatar'
-import { useEffect, useState } from 'react'
 import { humanDay, type Intent } from '../types'
-import { CalendarDays, MapPin, ChevronDown } from 'lucide-react'
+import { CalendarDays, MapPin, ChevronDown, ArrowUpRight } from 'lucide-react'
 import { formatTimeRange } from '../lib/time'
-import { supabase } from '../lib/supabase'
+import { usePublicProfile } from '../lib/profiles'
 
 const skillLabels = {
   all: 'All levels welcome',
@@ -24,27 +23,11 @@ export default function PlanContext({
   intent: Intent
   onProfile: (id: string) => void
 }) {
-  const [host, setHost] = useState<{
-    bio?: string
-    avatar_url?: string
-    first_name?: string
-  } | null>(null)
-  useEffect(() => {
-    let active = true
-    setHost(null)
-    if (intent.userId)
-      supabase
-        .from('profiles')
-        .select('first_name,avatar_url,bio')
-        .eq('id', intent.userId)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (active) setHost(data)
-        })
-    return () => {
-      active = false
-    }
-  }, [intent.userId])
+  const host = usePublicProfile(intent.userId)
+  const hostName = host?.first_name || intent.posterName
+  const spots = Math.max(0, intent.spotsNeeded - intent.spotsFilled)
+  const showArea =
+    intent.venueArea && !intent.venueName.toLowerCase().includes(intent.venueArea.toLowerCase())
   const closed =
     intent.status === 'cancelled'
       ? 'Cancelled'
@@ -55,50 +38,39 @@ export default function PlanContext({
   return (
     <div className="detail-context">
       <div className="detail-host">
-        <div className="flex min-w-0 items-center gap-3">
-          <Avatar
-            userId={intent.userId}
-            name={host?.first_name || intent.posterName}
-            url={host?.avatar_url}
-            size={36}
-          />
-          <button
-            className="text-left min-h-11 font-semibold text-sm hover:underline break-words"
-            disabled={!intent.userId}
-            onClick={() => intent.userId && onProfile(intent.userId)}
-          >
-            Hosted by {host?.first_name || intent.posterName}
-          </button>
-        </div>
-        <span className="text-sm font-semibold text-brand-700 shrink-0">
-          {closed ||
-            (intent.spotsFilled >= intent.spotsNeeded
-              ? 'Full'
-              : `${intent.spotsNeeded - intent.spotsFilled} spot${intent.spotsNeeded - intent.spotsFilled === 1 ? '' : 's'} open`)}
+        <button disabled={!intent.userId} onClick={() => intent.userId && onProfile(intent.userId)}>
+          <Avatar userId={intent.userId} name={hostName} size={36} />
+          <span>Hosted by {hostName}</span>
+        </button>
+        <span className="detail-availability">
+          {closed || (spots ? `${spots} spot${spots === 1 ? '' : 's'} open` : 'Full')}
         </span>
       </div>
-      {intent.note && <p className="description whitespace-pre-wrap break-words">{intent.note}</p>}
       <div className="detail-facts">
         <div>
-          <CalendarDays size={20} />
-          <span>
-            {humanDay(intent.date)}, {formatTimeRange(intent.startsAt, intent.endsAt)}
-          </span>
+          <CalendarDays size={21} aria-hidden="true" />
+          <div>
+            <strong>{humanDay(intent.date)}</strong>
+            <span>{formatTimeRange(intent.startsAt, intent.endsAt)}</span>
+          </div>
         </div>
-        <div>
-          <MapPin size={20} />
-          <span>
-            <a
-              className="inline-link"
-              href={`https://www.google.com/maps/search/?api=1&query=${intent.lat},${intent.lng}${intent.googlePlaceId ? `&query_place_id=${encodeURIComponent(intent.googlePlaceId)}` : ''}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {intent.venueArea ? `${intent.venueArea}, Jaipur` : intent.venueName}
-            </a>
-          </span>
-        </div>
+        <a
+          href={`https://www.google.com/maps/search/?api=1&query=${intent.lat},${intent.lng}${intent.googlePlaceId ? `&query_place_id=${encodeURIComponent(intent.googlePlaceId)}` : ''}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MapPin size={21} aria-hidden="true" />
+          <div>
+            <strong>
+              {intent.venueName} <ArrowUpRight size={16} aria-hidden="true" />
+            </strong>
+            <span>{showArea ? `${intent.venueArea}, Jaipur` : 'Jaipur'}</span>
+            <span className="sr-only">Open in Google Maps</span>
+          </div>
+        </a>
       </div>
+      {intent.womenOnly && <p className="plan-eligibility">Women only</p>}
+      {intent.note && <p className="description whitespace-pre-wrap break-words">{intent.note}</p>}
     </div>
   )
 }

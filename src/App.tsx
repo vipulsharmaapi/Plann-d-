@@ -2,7 +2,7 @@ import { isAndroidApp, isPlanId } from './lib/platform'
 import { readPendingAuth, rememberPendingAuth } from './lib/authFlow'
 import { navigate, useUrlParams, readAuthIntent, rememberAuthIntent } from './lib/navigation'
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
-import { CalendarDays, Compass, Inbox, MapPin, Plus, X } from 'lucide-react'
+import { CalendarDays, Compass, Download, Inbox, MapPin, Plus, X } from 'lucide-react'
 import Avatar from './components/Avatar'
 import Explore from './components/Explore'
 import MyPlans from './components/MyPlans'
@@ -125,6 +125,10 @@ export default function App() {
     setNotice('')
     navigate({ p: intent.id }, 'push', { planndPlan: true })
   }, [])
+  function goHome() {
+    navigate({ view: null, browse: null, p: null, pin: null })
+    window.scrollTo(0, 0)
+  }
   function closePlan() {
     if (history.state?.planndPlan) history.back()
     else navigate({ p: null }, 'replace')
@@ -343,7 +347,7 @@ export default function App() {
       </a>
       <header className="site-header">
         <div className="header-inner">
-          <button className="wordmark" onClick={() => setView('explore')} aria-label="Plann’d home">
+          <button className="wordmark" onClick={goHome} aria-label="Plann’d home">
             Plann’d
           </button>
           <button
@@ -372,6 +376,17 @@ export default function App() {
             ))}
           </nav>
           <div className="header-actions">
+            {!isAndroidApp() && (
+              <a
+                className="android-download-link"
+                href="/android/"
+                aria-label="Get app for Android"
+                title="Download Android app"
+              >
+                <Download size={17} aria-hidden="true" />
+                <span>Get app</span>
+              </a>
+            )}
             <button className="post-button" onClick={post}>
               <Plus size={20} />
               <span>Post a plan</span>
@@ -501,7 +516,12 @@ export default function App() {
         </div>
       </main>
       <footer className="page-footer">
-        <span>Made for a little more Jaipur.</span>
+        <span className="wordmark">Plann’d</span>
+        {!isAndroidApp() && (
+          <a href="/android/">
+            <Download size={16} /> Download Android app
+          </a>
+        )}
         <button onClick={() => setHelpOpen(true)}>Help, privacy &amp; safety</button>
       </footer>
       <nav className="mobile-nav" aria-label="Mobile navigation">

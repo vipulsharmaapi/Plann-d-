@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { navigate, useUrlParams } from '../lib/navigation'
+import { VENUE_CATEGORIES } from '../lib/venues'
 import { VenueResults } from './VenueDiscovery'
 import { VenueSearchForm } from './VenuePresentation'
 import type { Intent, VenueDraft } from '../types'
@@ -22,10 +23,12 @@ export default function VenueSearch({
     setArea(urlArea)
   }, [urlQuery, urlArea])
   const submitted = { query: urlQuery || 'cafés, courts and parks', area: urlArea }
-  function search() {
+  function search(value = query) {
+    const nextQuery = value.trim()
+    setQuery(nextQuery)
     navigate({
       browse: 'search',
-      q: query.trim() || null,
+      q: nextQuery || null,
       area: area || null,
       vsort: null,
       pin: null,
@@ -41,6 +44,18 @@ export default function VenueSearch({
         onArea={setArea}
         onSearch={search}
       />
+      <div className="venue-shortcuts" role="group" aria-label="Quick venue searches">
+        {VENUE_CATEGORIES.slice(0, 6).map(({ activity, label, query: suggestion }) => (
+          <button
+            type="button"
+            key={activity}
+            aria-pressed={urlQuery === suggestion}
+            onClick={() => search(suggestion)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <VenueResults
         key={JSON.stringify(submitted)}
         search={submitted}

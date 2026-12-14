@@ -99,6 +99,31 @@ describe('discovery states', () => {
     expect(screen.getByText('No plans match yet')).toBeTruthy()
     expect(screen.queryByRole('heading', { name: /Details:/ })).toBeNull()
   })
+  test('plans with open spots come first and a search with no matches hides the map', async () => {
+    const user = userEvent.setup()
+    const full = { ...plan, spotsFilled: plan.spotsNeeded }
+    const open: Intent = {
+      ...plan,
+      id: 'another',
+      title: 'Mixed doubles',
+      activity: 'badminton',
+      venueArea: 'C-Scheme',
+      startsAtIso: '2026-11-05T13:30:00Z',
+    }
+    render(<Explore {...props} source="live" intents={[full, open]} />)
+    expect(
+      screen.getAllByRole('article').map((card) => card.querySelector('h3')?.textContent),
+    ).toEqual([open.title, full.title])
+    const input = screen.getByRole('searchbox')
+    await user.type(input, 'sports C-Scheme')
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Map' })).toBeTruthy()
+    await user.type(input, ' missing')
+    expect(screen.queryByRole('button', { name: 'Map' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Find a venue' })).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: 'Clear search' }))
+    expect(screen.getAllByRole('article')).toHaveLength(2)
+  })
   test('loading and network failures never masquerade as an empty live market', () => {
     const { rerender } = render(<Explore {...props} source="loading" />)
     expect(screen.getByRole('status').textContent).toContain('Loading')

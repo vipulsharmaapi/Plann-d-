@@ -1,14 +1,13 @@
-import { publicPlanLink, isAndroidApp } from '../lib/platform'
 import Avatar from './Avatar'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import type { Auth } from '../hooks/useAuth'
-import type { Intent } from '../types'
+import { humanDay, type Intent } from '../types'
 import PlanTools from './PlanTools'
 import PlanContext, { PlanExtras } from './PlanContext'
 import { navigate } from '../lib/navigation'
 import VenueDetails from './VenueDetails'
-import { ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, Clock3, MessageCircle } from 'lucide-react'
 import SafetySheet from './SafetySheet'
 import ConfirmAction, { type Confirmation } from './ConfirmAction'
 import Sheet from './Sheet'
@@ -184,21 +183,6 @@ export default function JoinSection({
     intent.status === 'cancelled' ||
     intent.status === 'expired' ||
     (!!intent.endsAtIso && Date.parse(intent.endsAtIso) <= Date.now())
-  async function share() {
-    const url = publicPlanLink(intent.id)
-    try {
-      if (isAndroidApp()) {
-        const { Share } = await import('@capacitor/share')
-        await Share.share({ title: intent.title, url })
-      } else if (navigator.share) await navigator.share({ title: intent.title, url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setMessage('Plan link copied.')
-      }
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') setMessage(`Share this link: ${url}`)
-    }
-  }
   async function contact(id: string) {
     setError('')
     try {
@@ -261,7 +245,10 @@ export default function JoinSection({
     <div className="plan-join-section">
       <PlanContext intent={intent} onProfile={onViewProfile} />
       {mine?.status === 'accepted' && available && (
-        <p className="text-sm font-semibold text-green-800">You’re in.</p>
+        <p className="member-status" role="status">
+          <Check size={18} aria-hidden="true" />
+          You’re in.
+        </p>
       )}
       <div className="plan-action-row join-action">
         <div className="min-w-0 flex-1">
@@ -287,11 +274,13 @@ export default function JoinSection({
             </p>
           ) : isMine || mine?.status === 'accepted' ? (
             <button className="primary w-full" onClick={() => onOpenChat(intent)}>
+              <MessageCircle size={19} aria-hidden="true" />
               Open group chat
             </button>
           ) : mine?.status === 'pending' ? (
             <div className="request-sent-state">
               <p className="request-sent-label" role="status">
+                <Clock3 size={18} aria-hidden="true" />
                 Request sent
               </p>
               <p>
@@ -355,14 +344,8 @@ export default function JoinSection({
             <div className="pb-4">
               {requests.length === 0 && <p className="text-sm text-gray-600">No requests yet.</p>}
               {requests.map((r) => (
-                <div
-                  className="flex flex-wrap items-center gap-2 py-2 border-b border-gray-100"
-                  key={r.id}
-                >
-                  <button
-                    className="flex-1 text-left underline text-sm min-w-[100px] break-words"
-                    onClick={() => onViewProfile(r.user_id)}
-                  >
+                <div className="member-row" key={r.id}>
+                  <button className="member-profile" onClick={() => onViewProfile(r.user_id)}>
                     <Avatar userId={r.user_id} name={r.name} size={28} /> {r.name}
                   </button>
                   {r.introduction && <p className="request-introduction">{r.introduction}</p>}
@@ -462,11 +445,6 @@ export default function JoinSection({
           <PlanTools intent={intent} userId={userId} />
         </div>
       )}
-      <div className="plan-secondary-actions">
-        <button className="text-button" onClick={share}>
-          Share plan
-        </button>
-      </div>
       <PlanExtras intent={intent} />
       <details className="plan-disclosure venue-info-disclosure">
         <summary>
@@ -495,7 +473,11 @@ export default function JoinSection({
         />
       )}
       {joinReview && (
-        <Sheet title="Request to join" onClose={() => !busy && setJoinReview(false)}>
+        <Sheet
+          className="join-request-sheet"
+          title="Request to join"
+          onClose={() => !busy && setJoinReview(false)}
+        >
           <form
             className="join-review"
             onSubmit={(e) => {
@@ -508,8 +490,9 @@ export default function JoinSection({
               <div>
                 <strong>{intent.title}</strong>
                 <p>
-                  {formatTimeRange(intent.startsAt, intent.endsAt)} · {intent.venueName}
+                  {humanDay(intent.date)}, {formatTimeRange(intent.startsAt, intent.endsAt)}
                 </p>
+                <p>{intent.venueName}</p>
               </div>
             </div>
             <p className="dialog-intro">

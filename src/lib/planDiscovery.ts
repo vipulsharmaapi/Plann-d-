@@ -1,3 +1,4 @@
+import { planGroup } from './discovery'
 import { ACTIVITIES, type Intent } from '../types'
 import { haversineKm } from './geo'
 import type { DiscoverableVenue } from './venues'
@@ -6,7 +7,7 @@ export const normalizeSearch = (value: string) =>
   value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 export function matchesPlan(plan: Intent, query: string) {
   const text = normalizeSearch(
-    `${plan.title} ${plan.venueName} ${plan.venueArea ?? ''} ${plan.activity}`,
+    `${plan.title} ${plan.venueName} ${plan.venueArea ?? ''} ${plan.activity} ${planGroup(plan.activity)}`,
   )
   return normalizeSearch(query)
     .trim()
